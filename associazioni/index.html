@@ -510,7 +510,7 @@ main{display:grid;grid-template-columns:minmax(0,3fr) minmax(330px,1fr);height:c
   .municipality{display:none}
   .map-stats{display:none}
 }
-</style><style>#login{max-width:420px;margin:8vh auto;padding:24px;background:white;border-radius:14px}#login input,#login button{display:block;width:100%;padding:12px;margin:10px 0}#loading{display:none}.panel-tools input{min-width:0;width:50%}#exportBtn{background:#198754;color:white}.municipality{display:block!important}header{height:auto;min-height:76px;grid-template-columns:1fr auto}main{height:calc(100dvh - 90px)}@media(max-width:720px){main{height:auto}.header-actions{flex-wrap:wrap}}</style></head><body><div id="login"><h1>Territorio Live</h1><h2>Area Associazioni</h2><form id="loginForm"><input id="email" type="email" required placeholder="Email"><input id="password" type="password" required placeholder="Password"><button>Accedi</button></form><p id="message" role="alert"></p></div><div id="app"><header><div class="identity"><div class="logo">Territorio <span>Live</span></div><div class="municipality"><h1 id="municipalityName"></h1><p id="provinceName"></p></div></div><div class="header-actions"><button id="exportBtn" class="header-btn">Esporta PDF</button><button id="passwordBtn" class="header-btn">Cambia password</button><button id="logoutBtn" class="header-btn">Esci</button></div></header>  <main>
+</style><style>#login{max-width:420px;margin:8vh auto;padding:24px;background:white;border-radius:14px}#login input,#login button{display:block;width:100%;padding:12px;margin:10px 0}#loading{display:none}.panel-tools input{min-width:0;width:50%}#exportBtn{background:#198754;color:white}.municipality{display:block!important}header{height:auto;min-height:76px;grid-template-columns:1fr auto}main{height:calc(100dvh - 90px)}@media(max-width:720px){main{height:auto}.header-actions{flex-wrap:wrap}}</style></head><body><div id="login"><h1>Territorio Live</h1><h2>Area associazioni</h2><form id="loginForm"><input id="email" type="email" required placeholder="Email"><input id="password" type="password" required placeholder="Password"><button>Accedi</button></form><p id="message" role="alert"></p></div><div id="app"><header><div class="identity"><div class="logo">Territorio <span>Live</span></div><div class="municipality"><h1 id="municipalityName"></h1><p id="provinceName"></p></div></div><div class="header-actions"><button id="exportBtn" class="header-btn">Esporta PDF</button><button id="passwordBtn" class="header-btn">Cambia password</button><button id="logoutBtn" class="header-btn">Esci</button></div></header>  <main>
     <section id="mapSection">
       <div id="municipalityMap"></div>
 
@@ -1082,7 +1082,7 @@ async function changeCurrentUserPassword(){
 
 
 function dateMatches(r){const d=toDate(r.createdAt); const a=$("fromDate").value,b=$("toDate").value; return (!a&&!b)||!!d&&(!a||d>=new Date(a+"T00:00:00"))&&(!b||d<=new Date(b+"T23:59:59.999"));}
-function openReport(id){const r=reports.find(x=>x.id===id);if(!r)return;selectedReport=r;detailTitle.textContent=r.categoria||"Segnalazione";detailSummary.innerHTML="";for(const t of [r.indirizzo,statusLabel(normalizeStatus(r)),formatDateTime(r.createdAt),r.descrizione]){const p=document.createElement("p");p.textContent=t||"";detailSummary.append(p);}if(/^data:image\/(jpeg|png|webp);base64,/i.test(r.immagineBase64||"")){const i=document.createElement("img");i.className="detail-photo";i.src=r.immagineBase64;detailSummary.append(i);}const a=document.createElement("a");a.href="https://territoriolive.it/?segnalazione="+encodeURIComponent(r.id);a.textContent="Visualizza su Territorio Live";a.target="_blank";a.rel="noopener";detailSummary.append(a);details.style.display="block";renderList();}
+function openReport(id){const r=reports.find(x=>x.id===id);if(!r)return;selectedReport=r;detailTitle.textContent=r.categoria||"Segnalazione";detailSummary.innerHTML="";for(const t of [r.indirizzo,statusLabel(normalizeStatus(r)),formatDateTime(r.createdAt),r.descrizione]){const p=document.createElement("p");p.textContent=t||"";detailSummary.append(p);}if(/^data:image\/(jpeg|png|webp);base64,/i.test(r.immagineBase64||"")){const i=document.createElement("img");i.className="detail-photo";i.src=r.immagineBase64;detailSummary.append(i);}const a=document.createElement("a");a.href="https://territoriolive.it/?segnalazione="+encodeURIComponent(r.id);a.textContent="Visualizza segnalazione su Territorio Live";a.target="_blank";a.rel="noopener";detailSummary.append(a);details.style.display="block";renderList();}
 window.openMunicipalReport=openReport;
 $("closeDetailsBtn").onclick=()=>{details.style.display="none";selectedReport=null;renderList();};
 for(const id of ["categoryFilter","mapStatusFilter","listCategoryFilter","sortFilter","fromDate","toDate"])$(id).onchange=()=>{renderMap();renderList();};
@@ -1092,5 +1092,57 @@ $("logoutBtn").onclick=()=>signOut(auth);
 $("loginForm").onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value);$("password").value="";}catch(e){$("message").textContent="Accesso non riuscito.";}};
 function permitted(p){return p.ruolo==="associazione"&&p.attivo===true&&(p.piano==="pilota"|| (toDate(p.scadenza)?.getTime()||0)>Date.now());}
 onAuthStateChanged(auth,async u=>{if(unsubscribeReports)unsubscribeReports();reports=[];currentProfile=null;$("app").style.display="none";$("login").style.display="block";details.style.display="none";if(!u)return;try{const snap=await getDoc(doc(db,"utentiAssociazioni",u.uid));const p=snap.data();if(!p||!permitted(p)||!p.comune)throw Error("Profilo non abilitato o abbonamento scaduto.");currentProfile=p;$("municipalityName").textContent=p.nome||"Associazione";$("provinceName").textContent=p.comune+" · "+(p.piano==="pilota"?"Pilota gratuito":"Abbonamento annuale");$("login").style.display="none";$("app").style.display="block";initMap();map.setView([Number(p.lat)||45.4642,Number(p.lng)||9.19],Number(p.zoom)||12);setTimeout(()=>map.invalidateSize(),100);unsubscribeReports=onSnapshot(query(collection(db,"segnalazioni"),where("comune","==",p.comune)),snap=>{reports=snap.docs.map(d=>({...d.data(),id:d.id})).filter(r=>!p.provincia||!r.provincia||r.provincia===p.provincia);renderAll();},()=>alert("Lettura non autorizzata: verificare regole Firestore."));}catch(e){$("message").textContent=e.message;await signOut(auth);}});
-$("exportBtn").onclick=async()=>{if(!currentProfile||!permitted(currentProfile))return;const btn=$("exportBtn");btn.disabled=true;try{const list=reports.filter(r=>dateMatches(r)&&(categoryFilter.value==="Tutte"||r.categoria===categoryFilter.value)&&(mapStatusFilter.value==="Tutti"||normalizeStatus(r)===mapStatusFilter.value));if(!list.length){alert("Nessuna segnalazione da esportare.");return;}const pdf=new window.jspdf.jsPDF();pdf.setFontSize(18);pdf.text("Territorio Live - Report territoriale",15,20);pdf.setFontSize(11);let y=addWrappedText(pdf,currentProfile.nome+" - "+currentProfile.comune,15,32,180);y=addWrappedText(pdf,"Generato: "+new Date().toLocaleString("it-IT")+" | Segnalazioni: "+list.length,15,y+5,180);addWrappedText(pdf,"Documento informativo: non costituisce comunicazione ufficiale al Comune.",15,y+8,180);for(const r of list){pdf.addPage();pdf.setFontSize(15);y=addWrappedText(pdf,r.categoria,15,20,180,7);pdf.setFontSize(11);for(const t of [r.indirizzo,statusLabel(normalizeStatus(r)),formatDateTime(r.createdAt),"GPS: "+r.lat+", "+r.lng])y=addWrappedText(pdf,t,15,y+5,180);const lines=pdf.splitTextToSize(String(r.descrizione||""),180);for(const line of lines){if(y>270){pdf.addPage();y=20;}pdf.text(line,15,y+=5);}const im=await imageToPdfData(r.immagineBase64);if(im){if(y>170){pdf.addPage();y=20;}const w=Math.min(170,95*im.width/im.height),h=w*im.height/im.width;pdf.addImage(im.data,"JPEG",15,y+8,w,h);y+=h+12;}if(y>270){pdf.addPage();y=20;}pdf.textWithLink("Apri segnalazione online",15,y+8,{url:"https://territoriolive.it/?segnalazione="+encodeURIComponent(r.id)});}pdf.save("TerritorioLive-report.pdf");}catch(e){alert("Errore esportazione: "+e.message);}finally{btn.disabled=false;}};
+$("exportBtn").onclick=async()=>{
+  if(!currentProfile||!permitted(currentProfile))return;
+  const btn=$("exportBtn");btn.disabled=true;
+  try{
+    const list=reports.filter(r=>dateMatches(r)&&(categoryFilter.value==="Tutte"||r.categoria===categoryFilter.value)&&(mapStatusFilter.value==="Tutti"||normalizeStatus(r)===mapStatusFilter.value));
+    if(!list.length){alert("Nessuna segnalazione da esportare.");return;}
+    const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+    const generated=new Date().toLocaleString("it-IT");
+    const name=String(currentProfile.nome||"Associazione");
+    const city=String(currentProfile.comune||"");
+    let y=15;
+    function header(){
+      pdf.setTextColor(23,32,42);pdf.setFont("helvetica","bold");pdf.setFontSize(18);
+      const names=pdf.splitTextToSize(name,180);pdf.text(names,15,17);
+      y=17+names.length*7;
+      pdf.setFont("helvetica","normal");pdf.setFontSize(11);pdf.text("Comune: "+city,15,y);y+=7;
+      pdf.setTextColor(25,135,84);pdf.setFont("helvetica","bold");pdf.setFontSize(13);pdf.text("Territorio Live | Report delle segnalazioni",15,y);y+=4;
+      pdf.setDrawColor(25,135,84);pdf.setLineWidth(0.7);pdf.line(15,y,195,y);y+=7;
+      pdf.setFont("helvetica","normal");pdf.setTextColor(70,80,90);pdf.setFontSize(10);pdf.text("Generato: "+generated,15,y);y+=6;
+      pdf.text("Segnalazioni esportate: "+list.length,15,y);y+=9;
+    }
+    header();
+    const count=s=>list.filter(r=>normalizeStatus(r)===s).length;
+    pdf.setFillColor(239,244,241);pdf.roundedRect(15,y-4,180,12,2,2,"F");
+    pdf.setTextColor(23,32,42);pdf.setFontSize(10);pdf.text("Aperte: "+count("aperta")+"     In lavorazione: "+count("in_lavorazione")+"     Risolte: "+count("risolta"),19,y+3);y+=16;
+    for(const [i,r] of list.entries()){
+      const url="https://territoriolive.it/?segnalazione="+encodeURIComponent(r.id);
+      pdf.setFont("helvetica","bold");pdf.setFontSize(12);
+      const title=pdf.splitTextToSize(String(i+1).padStart(2,"0")+" - "+(r.categoria||"Tipologia non disponibile"),172);
+      pdf.setFont("helvetica","normal");pdf.setFontSize(10);
+      const fields=["Indirizzo: "+(r.indirizzo||"Non disponibile"),"Data segnalazione: "+formatDateTime(r.createdAt),"Stato: "+statusLabel(normalizeStatus(r))];
+      const lines=fields.flatMap(t=>pdf.splitTextToSize(t,172));
+      pdf.setFontSize(9);const links=pdf.splitTextToSize(url,172);
+      const h=12+title.length*6+lines.length*5+links.length*4.5;
+      if(y+h>267){pdf.addPage();header();}
+      pdf.setDrawColor(215,225,220);pdf.setLineWidth(0.25);pdf.roundedRect(15,y,180,h,2,2,"S");
+      let z=y+6;pdf.setTextColor(23,32,42);pdf.setFont("helvetica","bold");pdf.setFontSize(12);pdf.text(title,19,z);z+=title.length*6;
+      pdf.setFont("helvetica","normal");pdf.setFontSize(10);pdf.text(lines,19,z,{lineHeightFactor:1.42});z+=lines.length*5;
+      pdf.setTextColor(0,82,150);pdf.setFontSize(9);
+      for(const line of links){pdf.textWithLink(line,19,z,{url});z+=4.5;}
+      y+=h+4;
+    }
+    const pages=pdf.getNumberOfPages();
+    for(let page=1;page<=pages;page++){
+      pdf.setPage(page);pdf.setDrawColor(210,220,215);pdf.line(15,274,195,274);
+      pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.setTextColor(75,85,95);
+      pdf.text("Documento informativo. Non costituisce comunicazione ufficiale al Comune.",15,279);
+      pdf.textWithLink("www.territoriolive.it",15,284,{url:"https://territoriolive.it"});
+      pdf.text("Pagina "+page+" / "+pages,195,284,{align:"right"});
+    }
+    pdf.save("TerritorioLive-report.pdf");
+  }catch(e){alert("Errore esportazione: "+e.message);}finally{btn.disabled=false;}
+};
 </script></body></html>
