@@ -1249,6 +1249,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig, "territorio-admin");
 const auth = getAuth(app);
+const ADMIN_UID = "ptjRWIl9NNRaC51sDsy4FcPAcpH3";
 const db = getFirestore(app);
 
 const loading = document.getElementById("loading");
@@ -3217,7 +3218,7 @@ let lastAutoRefreshAt = 0;
 let autoRefreshRunning = false;
 
 async function refreshDashboardOnResume(){
-  if(!auth.currentUser || document.visibilityState === "hidden"){
+  if(auth.currentUser?.uid !== ADMIN_UID || !adminMap || document.visibilityState === "hidden"){
     return;
   }
 
@@ -3291,8 +3292,23 @@ logoutBtn.addEventListener("click",async () => {
 });
 
 onAuthStateChanged(auth,user => {
-  if(!user){
-    window.location.replace("./index.html");
+  if(!user || user.uid !== ADMIN_UID){
+    if(reportsUnsubscribe){ reportsUnsubscribe(); reportsUnsubscribe = null; }
+    if(notificationsUnsubscribe){ notificationsUnsubscribe(); notificationsUnsubscribe = null; }
+    dashboard.style.display = "none";
+    loading.style.display = "flex";
+    loading.replaceChildren();
+    const panel = document.createElement("div");
+    panel.style.textAlign = "center";
+    const message = document.createElement("p");
+    message.textContent = user ? "Account non autorizzato." : "Sessione Admin non disponibile.";
+    const link = document.createElement("a");
+    link.href = "./index.html";
+    link.textContent = "Torna al login Admin";
+    link.style.color = "#39d353";
+    panel.append(message, link);
+    loading.append(panel);
+    if(user) signOut(auth).catch(console.error);
     return;
   }
 
@@ -3302,9 +3318,10 @@ onAuthStateChanged(auth,user => {
   loading.style.display = "none";
   dashboard.style.display = "block";
 
-  initMap();
+  if(!adminMap) initMap();
 
   setTimeout(() => {
+    if(auth.currentUser?.uid !== ADMIN_UID) return;
     adminMap.invalidateSize();
     startReportsListener();
     loadMunicipalities();
