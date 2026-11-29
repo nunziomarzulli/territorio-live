@@ -879,6 +879,7 @@ body.image-viewer-open{
 }
 
 .edit-municipality-btn{background:#1565c0}
+.renew-municipality-btn{background:#2e7d32}
 .activate-municipality-btn{background:#2e7d32}
 .disable-municipality-btn{background:#ef6c00}
 .delete-municipality-btn{background:#c62828}
@@ -2756,6 +2757,7 @@ function renderMunicipalities(){
         <div class="municipality-actions">
           <button class="edit-municipality-btn" type="button" data-action="edit" data-id="${escapeHtml(item.id)}">Modifica</button>
           ${status !== "attivo" ? `<button class="activate-municipality-btn" type="button" data-action="activate" data-id="${escapeHtml(item.id)}">Attiva 90 gg</button>` : `<button class="disable-municipality-btn" type="button" data-action="disable" data-id="${escapeHtml(item.id)}">Disattiva</button>`}
+          ${status === "attivo" && subscription.piano === "trial" ? `<button class="renew-municipality-btn" type="button" data-action="renew" data-id="${escapeHtml(item.id)}">Rinnova trial</button>` : ""}
           <button class="delete-municipality-btn" type="button" data-action="delete" data-id="${escapeHtml(item.id)}">Elimina</button>
         </div>
       </div>
@@ -2807,7 +2809,8 @@ function editMunicipality(id){
   municipalityPaymentDate.value = subscription.dataPagamento ? formatDateInputValue(subscription.dataPagamento) : "";
   saveMunicipalityBtn.textContent = "Aggiorna Comune";
   clearMunicipalityMessage();
-  municipalityName.focus();
+  municipalityForm.scrollIntoView({block:"start",behavior:"smooth"});
+  municipalityName.focus({preventScroll:true});
 }
 
 async function activateMunicipality(id){
@@ -2845,6 +2848,42 @@ async function activateMunicipality(id){
   }catch(error){
     console.error("Errore attivazione Comune:",error);
     alert("Attivazione non riuscita. Controlla le regole Firestore.");
+  }
+}
+
+async function renewMunicipality(id, button){
+  const item = municipalities.find(entry => entry.id === id);
+  if(!item || getMunicipalitySubscription(item).piano !== "trial") return;
+  if(!String(item.uid || "").trim()){
+    alert("Prima inserisci l’UID Firebase del Comune.");
+    return;
+  }
+  if(!confirm("Rinnovare il trial di " + (item.comune || id) + " per 90 giorni a partire da oggi?")) return;
+  button.disabled = true;
+  const now = new Date();
+  const end = new Date(now);
+  end.setDate(end.getDate() + 90);
+  try{
+    await updateDoc(doc(db,"utentiComuni",id),{
+      "abbonamento.stato":"attivo",
+      "abbonamento.piano":"trial",
+      "abbonamento.dataScadenza":end,
+      "abbonamento.giorniTrial":90,
+      "abbonamento.ultimoRinnovo":now,
+      stato:"attivo",
+      piano:"trial",
+      dataFineProva:end,
+      aggiornatoAt:serverTimestamp(),
+      aggiornatoDa:auth.currentUser?.email || "admin"
+    });
+    await loadMunicipalities();
+    resetMunicipalityForm();
+    showMunicipalityMessage("Trial rinnovato fino al " + formatMunicipalityDate(end) + ".","success");
+  }catch(error){
+    console.error("Errore rinnovo trial:",error);
+    showMunicipalityMessage("Rinnovo non riuscito: " + (error.code || error.message),"error");
+  }finally{
+    button.disabled = false;
   }
 }
 
@@ -3160,6 +3199,7 @@ municipalitiesList.addEventListener("click",event => {
   const id = button.dataset.id;
   const action = button.dataset.action;
   if(action === "edit") editMunicipality(id);
+  if(action === "renew") renewMunicipality(id,button);
   if(action === "activate") activateMunicipality(id);
   if(action === "disable") disableMunicipality(id);
   if(action === "delete") deleteMunicipality(id);
