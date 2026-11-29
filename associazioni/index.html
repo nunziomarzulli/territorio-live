@@ -1,0 +1,1096 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Territorio Live — Associazioni</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"><link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"><style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;font-family:Arial,Helvetica,sans-serif;background:#eef2f5;color:#17202a}
+body{overflow:hidden}
+button,input,select,textarea{font:inherit}
+
+#loading{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;background:#0f1720;color:#fff;font-size:17px}
+#app{display:none;width:100%;height:100%}
+
+#subscriptionBlocked{
+  position:fixed;
+  inset:0;
+  z-index:5500;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:linear-gradient(135deg,#eef2f5 0%,#dfe7ec 100%);
+}
+#subscriptionBlocked.visible{display:flex}
+.subscription-block-card{
+  width:min(680px,100%);
+  overflow:hidden;
+  border:1px solid #d5dde4;
+  border-radius:18px;
+  background:#fff;
+  box-shadow:0 20px 60px rgba(23,32,42,.18);
+}
+.subscription-block-header{
+  padding:22px 24px;
+  background:#17202a;
+  color:#fff;
+}
+.subscription-block-logo{
+  font-size:21px;
+  font-weight:800;
+}
+.subscription-block-logo span{color:#2bbf67}
+.subscription-block-body{padding:24px}
+.subscription-block-body h1{
+  margin:0 0 8px;
+  font-size:24px;
+}
+.subscription-block-body p{
+  margin:0;
+  color:#5f6c77;
+  line-height:1.55;
+}
+.subscription-block-status{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:22px 0;
+}
+.subscription-block-value{
+  padding:13px;
+  border:1px solid #e0e6eb;
+  border-radius:11px;
+  background:#f8fafb;
+}
+.subscription-block-value span{
+  display:block;
+  margin-bottom:5px;
+  color:#6a7680;
+  font-size:11px;
+  font-weight:bold;
+  text-transform:uppercase;
+}
+.subscription-block-value strong{
+  display:block;
+  font-size:14px;
+}
+.subscription-block-notice{
+  margin:0 0 20px;
+  padding:13px 14px;
+  border:1px solid #efb4b4;
+  border-radius:10px;
+  background:#fff0f0;
+  color:#8a1c1c;
+  font-size:13px;
+  line-height:1.5;
+}
+.subscription-block-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.subscription-block-actions button{
+  flex:1;
+  min-width:150px;
+  border:0;
+  border-radius:9px;
+  padding:12px 14px;
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+}
+#blockedRenewBtn{background:#1565c0}
+#blockedPasswordBtn{background:#37474f}
+#blockedLogoutBtn{background:#c62828}
+@media(max-width:620px){
+  .subscription-block-status{grid-template-columns:1fr}
+  .subscription-block-actions{flex-direction:column}
+}
+
+header{
+  height:76px;
+  display:grid;
+  grid-template-columns:auto minmax(360px,1fr) auto;
+  align-items:center;
+  gap:18px;
+  padding:8px 18px;
+  background:#fff;
+  border-bottom:1px solid #dce3e9;
+}
+.identity{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{font-size:22px;font-weight:800;white-space:nowrap}.logo span{color:#1f9d55}
+.municipality{min-width:0;padding-left:14px;border-left:1px solid #dce3e9}
+.municipality h1{margin:0;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.municipality p{margin:4px 0 0;color:#64717d;font-size:12px}
+.header-center{min-width:0;display:flex;justify-content:center}
+.header-actions{display:flex;align-items:center;gap:10px}
+.user-label{text-align:right;font-size:12px;color:#64717d;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-btn{border:0;border-radius:9px;padding:10px 13px;font-weight:bold;cursor:pointer}
+#refreshBtn{background:#198754;color:#fff}
+#passwordBtn{background:#1565c0;color:#fff}
+#logoutBtn{background:#c62828;color:#fff}
+
+.password-modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:6000;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:rgba(0,0,0,.58);
+}
+.password-modal.open{display:flex}
+.password-card{
+  width:min(430px,100%);
+  background:#fff;
+  border-radius:14px;
+  box-shadow:0 18px 50px rgba(0,0,0,.28);
+  overflow:hidden;
+}
+.password-card-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:16px 18px;
+  border-bottom:1px solid #e2e7eb;
+}
+.password-card-header h2{margin:0;font-size:18px}
+.password-card-body{padding:18px}
+.password-card-body p{margin:0 0 14px;color:#5f6b75;font-size:13px;line-height:1.5}
+.password-actions{display:flex;gap:9px;margin-top:16px}
+.password-actions button{flex:1;border:0;border-radius:9px;padding:11px;font-weight:bold;cursor:pointer}
+#cancelPasswordBtn{background:#e8edf1;color:#26323b}
+#savePasswordBtn{background:#1565c0;color:#fff}
+.password-message{display:none;margin-top:12px;padding:10px;border-radius:8px;font-size:12px;line-height:1.4}
+.password-message.error{display:block;background:#fde8e8;color:#8a1c1c}
+.password-message.success{display:block;background:#e7f6ec;color:#176b36}
+
+main{display:grid;grid-template-columns:minmax(0,3fr) minmax(330px,1fr);height:calc(100% - 76px)}
+#mapSection{position:relative;min-width:0;border-right:1px solid #d7dee5}
+#municipalityMap{width:100%;height:100%}
+
+.map-toolbar{position:absolute;left:15px;top:15px;z-index:1000;display:flex;gap:8px;flex-wrap:wrap;padding:9px;background:rgba(255,255,255,.96);border:1px solid #d8e0e7;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.map-toolbar select{padding:9px 10px;border:1px solid #ccd5dd;border-radius:8px;background:#fff}
+.map-stats{position:absolute;right:15px;top:15px;z-index:1000;padding:11px 13px;background:rgba(255,255,255,.96);border:1px solid #d8e0e7;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.12);font-size:13px;line-height:1.55}
+.legend{position:absolute;left:15px;bottom:15px;z-index:1000;padding:11px 13px;background:rgba(255,255,255,.96);border:1px solid #d8e0e7;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.12);font-size:12px;line-height:1.65}
+
+#sidePanel{display:flex;flex-direction:column;min-width:0;background:#fff}
+
+.subscription-widget{
+  width:min(720px,100%);
+  padding:7px 11px;
+  border:1px solid #dfe5ea;
+  border-radius:10px;
+  background:#f8fafb;
+}
+.subscription-widget.warning{background:#fff8e6;border-color:#efd58c}
+.subscription-widget.danger{background:#fff0f0;border-color:#efb4b4}
+.subscription-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.subscription-title{
+  font-size:12px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.subscription-summary{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+  flex:1;
+}
+.subscription-plan{
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.subscription-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 7px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:800;
+  background:#e7f6ec;
+  color:#176b36;
+  white-space:nowrap;
+}
+.subscription-badge.warning{background:#fff0c2;color:#7a5100}
+.subscription-badge.danger{background:#fde1e1;color:#8a1c1c}
+.subscription-meta{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:5px;
+  font-size:10px;
+  color:#66727d;
+  white-space:nowrap;
+  overflow:hidden;
+}
+.subscription-meta strong{color:#1d2933}
+.subscription-progress{
+  flex:1;
+  min-width:90px;
+  height:7px;
+  overflow:hidden;
+  border-radius:999px;
+  background:#dfe6eb;
+}
+.subscription-progress-bar{
+  width:0%;
+  height:100%;
+  border-radius:999px;
+  background:#198754;
+  transition:width .25s ease;
+}
+.subscription-widget.warning .subscription-progress-bar{background:#ef9f00}
+.subscription-widget.danger .subscription-progress-bar{background:#c62828}
+.subscription-note{
+  margin-top:5px;
+  font-size:10px;
+  color:#4f5c67;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#renewSubscriptionBtn,
+#cancelSubscriptionBtn{
+  display:none;
+  border:0;
+  border-radius:7px;
+  padding:6px 9px;
+  color:#fff;
+  font-size:10px;
+  font-weight:bold;
+  cursor:pointer;
+  white-space:nowrap;
+}
+#renewSubscriptionBtn{background:#1565c0}
+#cancelSubscriptionBtn{background:#b23a32}
+#renewSubscriptionBtn.visible,
+#cancelSubscriptionBtn.visible{display:inline-block}
+#renewSubscriptionBtn:hover,
+#cancelSubscriptionBtn:hover{filter:brightness(.95)}
+
+#subscriptionPlan{
+  border:0;
+  padding:0;
+  background:transparent;
+  color:#17202a;
+  text-decoration:underline;
+  text-decoration-style:dotted;
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+#subscriptionPlan:hover{color:#1565c0}
+
+.plans-modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:6200;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:rgba(0,0,0,.62);
+}
+.plans-modal.open{display:flex}
+.plans-card{
+  width:min(980px,100%);
+  max-height:92vh;
+  overflow:auto;
+  border-radius:16px;
+  background:#fff;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+.plans-header{
+  position:sticky;
+  top:0;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:17px 19px;
+  border-bottom:1px solid #e1e7ec;
+  background:#fff;
+}
+.plans-header h2{margin:0;font-size:20px}
+.plans-body{padding:18px}
+.plans-intro{
+  margin:0 0 16px;
+  color:#5f6b75;
+  font-size:13px;
+  line-height:1.5;
+}
+.plans-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+.plan-card{
+  display:flex;
+  flex-direction:column;
+  min-height:310px;
+  padding:15px;
+  border:1px solid #dce3e9;
+  border-radius:13px;
+  background:#fafcfd;
+}
+.plan-card.current{
+  border-color:#1f9d55;
+  box-shadow:0 0 0 2px rgba(31,157,85,.12);
+}
+.plan-card h3{margin:0 0 6px;font-size:17px}
+.plan-price{
+  margin-bottom:12px;
+  color:#1565c0;
+  font-size:18px;
+  font-weight:800;
+}
+.plan-price small{
+  color:#677480;
+  font-size:11px;
+  font-weight:normal;
+}
+.plan-features{
+  flex:1;
+  margin:0;
+  padding-left:18px;
+  color:#46535e;
+  font-size:12px;
+  line-height:1.65;
+}
+.plan-current-label{
+  display:inline-block;
+  align-self:flex-start;
+  margin-bottom:9px;
+  padding:4px 8px;
+  border-radius:999px;
+  background:#e7f6ec;
+  color:#176b36;
+  font-size:10px;
+  font-weight:bold;
+}
+.plan-action{
+  margin-top:14px;
+  border:0;
+  border-radius:9px;
+  padding:10px;
+  background:#1565c0;
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+}
+.plan-action:disabled{
+  background:#cfd7de;
+  color:#65727d;
+  cursor:not-allowed;
+}
+.plans-note{
+  margin-top:16px;
+  padding:12px;
+  border-radius:9px;
+  background:#fff8e6;
+  color:#6f5200;
+  font-size:12px;
+  line-height:1.5;
+}
+@media(max-width:900px){
+  .plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .plans-grid{grid-template-columns:1fr}
+}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #dfe5ea}
+.tab{border:0;background:#fff;padding:15px 6px;font-size:12px;font-weight:bold;cursor:pointer;border-bottom:3px solid transparent}
+.tab.active{color:#c62828;border-bottom-color:#c62828}
+.tab .count{display:inline-block;margin-left:4px;padding:2px 6px;border-radius:12px;background:#edf1f4;color:#33404c}
+
+.panel-tools{display:flex;gap:8px;padding:10px;border-bottom:1px solid #e3e8ed}
+.panel-tools select{width:100%;padding:9px;border:1px solid #ccd5dd;border-radius:8px;background:#fff}
+
+#reportList{flex:1;overflow:auto}
+.report-item{display:grid;grid-template-columns:6px 1fr auto;gap:10px;padding:12px 11px;border-bottom:1px solid #edf0f3;cursor:pointer}
+.report-item:hover,.report-item.selected{background:#f5f8fa}
+.age-line{border-radius:6px;background:#198754}
+.age-line.yellow{background:#f2b705}.age-line.orange{background:#ef7c00}.age-line.red{background:#d62828}
+.report-title{font-weight:bold;font-size:14px;margin-bottom:3px}
+.report-meta{font-size:11px;color:#677480;line-height:1.5}
+.report-age{text-align:right;font-weight:bold;font-size:12px;white-space:nowrap}
+.priority-badge{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:12px;font-size:10px;background:#edf1f4;color:#34414d}
+
+#details{display:none;position:absolute;right:0;top:76px;bottom:0;width:min(430px,100%);z-index:2500;background:#fff;border-left:1px solid #dce3e9;box-shadow:-10px 0 28px rgba(0,0,0,.15);overflow:auto}
+.details-header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:10px;padding:15px;background:#fff;border-bottom:1px solid #e1e6eb}
+.details-header h2{margin:0;font-size:18px}
+.close-btn{border:0;background:#edf1f4;border-radius:8px;width:34px;height:34px;cursor:pointer}
+.details-body{padding:15px}
+.detail-block{padding:12px 0;border-bottom:1px solid #e7ebef;font-size:13px;line-height:1.5}
+.detail-photo{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:8px}
+.timeline{margin-top:14px;padding-left:18px;border-left:3px solid #dce3e9}
+.timeline-item{position:relative;padding:0 0 16px 14px}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-item::before{content:"";position:absolute;left:-23px;top:3px;width:11px;height:11px;border-radius:50%;background:#198754;border:3px solid #fff;box-shadow:0 0 0 1px #cfd7de}
+.timeline-date{font-size:11px;color:#677480;margin-bottom:3px}
+.timeline-title{font-size:13px;font-weight:bold}
+.timeline-note{margin-top:3px;font-size:12px;color:#4f5c67;line-height:1.45}
+.timeline-empty{padding:12px 0;color:#677480;font-size:12px}
+.form-group{margin:13px 0}
+.form-group label{display:block;margin-bottom:6px;font-size:12px;font-weight:bold;color:#4c5965}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px;border:1px solid #cdd6de;border-radius:8px;background:#fff}
+.form-group textarea{min-height:82px;resize:vertical}
+.inline-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo-preview{display:none;width:100%;max-height:190px;object-fit:cover;border-radius:9px;margin-top:8px}
+.save-row{display:flex;gap:8px;margin-top:16px}
+.save-row button{flex:1;border:0;border-radius:9px;padding:11px;font-weight:bold;cursor:pointer}
+#saveDraftBtn{background:#1565c0;color:#fff}
+#resolveBtn{background:#198754;color:#fff}
+#pdfBtn{background:#37474f;color:#fff;display:none}
+.notice{padding:11px;border-radius:9px;background:#fff3cd;color:#674d03;font-size:12px;line-height:1.45}
+.empty{padding:30px 18px;text-align:center;color:#6d7883}
+
+.marker{
+  width:40px;
+  height:40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:50%;
+  border:3px solid #fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+  font-size:20px;
+  position:relative;
+}
+.marker.work::after{
+  content:"";
+  position:absolute;
+  right:-3px;
+  bottom:-3px;
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  background:#ef7c00;
+  border:2px solid #fff;
+  box-shadow:0 1px 4px rgba(0,0,0,.35);
+}
+.marker.resolved{
+  background:#198754;
+  color:#fff;
+}
+
+@media(max-width:1180px){
+  header{grid-template-columns:auto 1fr auto}
+  .subscription-note{display:none}
+  .subscription-meta{gap:7px}
+}
+@media(max-width:980px){
+  header{grid-template-columns:auto auto}
+  .header-center{grid-column:1 / -1;grid-row:2}
+  header{height:auto}
+  main{height:calc(100% - 116px);grid-template-columns:1.7fr 1fr}
+  .user-label{display:none}
+}
+@media(max-width:720px){
+  body{overflow:auto}
+  #app{height:auto;min-height:100%}
+  header{height:auto;display:flex;align-items:flex-start;flex-wrap:wrap}
+  .header-center{order:3;width:100%}
+  .subscription-widget{width:100%}
+  .subscription-summary{gap:7px;flex-wrap:wrap}
+  .subscription-meta{flex-wrap:wrap;white-space:normal}
+  main{display:block;height:auto}
+  #mapSection{height:55vh;border-right:0;border-bottom:1px solid #d7dee5}
+  #sidePanel{height:45vh}
+  .subscription-grid{grid-template-columns:1fr 1fr}
+  #details{position:fixed;top:0;width:100%}
+  .municipality{display:none}
+  .map-stats{display:none}
+}
+</style><style>#login{max-width:420px;margin:8vh auto;padding:24px;background:white;border-radius:14px}#login input,#login button{display:block;width:100%;padding:12px;margin:10px 0}#loading{display:none}.panel-tools input{min-width:0;width:50%}#exportBtn{background:#198754;color:white}.municipality{display:block!important}header{height:auto;min-height:76px;grid-template-columns:1fr auto}main{height:calc(100dvh - 90px)}@media(max-width:720px){main{height:auto}.header-actions{flex-wrap:wrap}}</style></head><body><div id="login"><h1>Territorio Live</h1><h2>Area associazioni</h2><form id="loginForm"><input id="email" type="email" required placeholder="Email"><input id="password" type="password" required placeholder="Password"><button>Accedi</button></form><p id="message" role="alert"></p></div><div id="app"><header><div class="identity"><div class="logo">Territorio <span>Live</span></div><div class="municipality"><h1 id="municipalityName"></h1><p id="provinceName"></p></div></div><div class="header-actions"><button id="exportBtn" class="header-btn">Esporta PDF</button><button id="passwordBtn" class="header-btn">Cambia password</button><button id="logoutBtn" class="header-btn">Esci</button></div></header>  <main>
+    <section id="mapSection">
+      <div id="municipalityMap"></div>
+
+      <div class="map-toolbar">
+        <select id="categoryFilter">
+          <option value="Tutte">Tutte le categorie</option>
+        </select>
+        <select id="mapStatusFilter">
+          <option value="Tutti">Tutti gli stati</option>
+          <option value="aperta">Aperte</option>
+          <option value="in_lavorazione">In lavorazione</option>
+          <option value="risolta">Risolte</option>
+        </select>
+      </div>
+
+      <div id="mapStats" class="map-stats">Caricamento...</div>
+
+      <div class="legend">
+        📍 Colore = categoria<br>
+        🟠 Pallino = in lavorazione<br>
+        ⭐ Risolta
+      </div>
+    </section>
+
+    <aside id="sidePanel">
+      <div class="tabs">
+        <button class="tab active" data-tab="aperta">Aperte <span id="openCount" class="count">0</span></button>
+        <button class="tab" data-tab="in_lavorazione">In lavorazione <span id="workCount" class="count">0</span></button>
+        <button class="tab" data-tab="risolta">Risolte <span id="resolvedCount" class="count">0</span></button>
+      </div>
+
+      <div class="panel-tools"><input id="fromDate" type="date" aria-label="Da data"><input id="toDate" type="date" aria-label="A data"></div><div class="panel-tools">
+        <select id="listCategoryFilter">
+          <option value="Tutte">Tutte le categorie</option>
+        </select>
+        <select id="sortFilter">
+          <option value="priorita">Priorità e permanenza</option>
+          <option value="vecchie">Più vecchie</option>
+          <option value="recenti">Più recenti</option>
+        </select>
+      </div>
+
+      <div id="reportList"></div>
+    </aside>
+  </main>
+</div><section id="passwordModal" class="password-modal" aria-hidden="true">
+  <div class="password-card" role="dialog" aria-modal="true" aria-labelledby="passwordTitle">
+    <div class="password-card-header">
+      <h2 id="passwordTitle">Cambia password</h2>
+      <button id="closePasswordBtn" class="close-btn" type="button" aria-label="Chiudi">✕</button>
+    </div>
+    <div class="password-card-body">
+      <p>
+        Inserisci la password attuale e scegli una nuova password personale.
+        La nuova password deve contenere almeno 8 caratteri.
+      </p>
+
+      <div class="form-group">
+        <label for="currentPasswordInput">Password attuale</label>
+        <input id="currentPasswordInput" type="password" autocomplete="current-password">
+      </div>
+
+      <div class="form-group">
+        <label for="newPasswordInput">Nuova password</label>
+        <input id="newPasswordInput" type="password" autocomplete="new-password">
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPasswordInput">Conferma nuova password</label>
+        <input id="confirmPasswordInput" type="password" autocomplete="new-password">
+      </div>
+
+      <div id="passwordMessage" class="password-message" aria-live="polite"></div>
+
+      <div class="password-actions">
+        <button id="cancelPasswordBtn" type="button">Annulla</button>
+        <button id="savePasswordBtn" type="button">Salva nuova password</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="details"><div class="details-header"><h2 id="detailTitle"></h2><button id="closeDetailsBtn" class="close-btn">✕</button></div><div class="details-body"><div id="detailSummary"></div></div></section><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,EmailAuthProvider,reauthenticateWithCredential,updatePassword} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAhAJOjQSXmzvo2QnuHb4EIDTK88DCHgm0",
+  authDomain: "territorio-live.firebaseapp.com",
+  projectId: "territorio-live",
+  storageBucket: "territorio-live.firebasestorage.app",
+  messagingSenderId: "1014933311241",
+  appId: "1:1014933311241:web:21cd7b52882677ede58dd8",
+  measurementId: "G-96WJ75QWLW"
+};
+
+const auth=getAuth(initializeApp(firebaseConfig)),db=getFirestore();
+const $=id=>document.getElementById(id);
+const categoryFilter=$("categoryFilter"),mapStatusFilter=$("mapStatusFilter"),listCategoryFilter=$("listCategoryFilter"),sortFilter=$("sortFilter"),reportList=$("reportList"),mapStats=$("mapStats"),details=$("details"),detailTitle=$("detailTitle"),detailSummary=$("detailSummary"),passwordBtn=$("passwordBtn"),passwordModal=$("passwordModal"),closePasswordBtn=$("closePasswordBtn"),cancelPasswordBtn=$("cancelPasswordBtn"),savePasswordBtn=$("savePasswordBtn"),currentPasswordInput=$("currentPasswordInput"),newPasswordInput=$("newPasswordInput"),confirmPasswordInput=$("confirmPasswordInput"),passwordMessage=$("passwordMessage");
+let map=null,markerClusterGroup=null,markers=[],reports=[],currentProfile=null,selectedReport=null,activeTab="aperta",unsubscribeReports=null;
+function escapeHtml(value){
+  return String(value ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function normalizeStatus(report){
+  const value = String(report.stato || "aperta").toLowerCase();
+  if(value === "risolta" || value === "risolto") return "risolta";
+  if(value === "in_lavorazione" || value === "lavorazione" || value === "presa_in_carico") return "in_lavorazione";
+  return "aperta";
+}
+
+function toDate(value){
+  if(!value) return null;
+  if(typeof value.toDate === "function") return value.toDate();
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function daysOpen(report){
+  const start = toDate(report.createdAt);
+  if(!start) return 0;
+  const end = normalizeStatus(report) === "risolta"
+    ? (toDate(report.resolvedAt) || new Date())
+    : new Date();
+  return Math.max(0,Math.floor((end - start) / 86400000));
+}
+
+function automaticPriority(report){
+  const days = daysOpen(report);
+  const category = String(report.categoria || "").toLowerCase();
+
+  if(category.includes("material") || category.includes("perdita") || category.includes("incend")) return "urgente";
+  if(days >= 15) return "urgente";
+  if(days >= 8) return "alta";
+  if(days >= 3) return "media";
+  return "bassa";
+}
+
+function effectivePriority(report){
+  return automaticPriority(report);
+}
+
+function priorityScore(priority){
+  return {bassa:1,media:2,alta:3,urgente:4}[priority] || 1;
+}
+
+function ageClass(days){
+  if(days >= 15) return "red";
+  if(days >= 8) return "orange";
+  if(days >= 3) return "yellow";
+  return "";
+}
+
+function categoryEmoji(category){
+  const icons = {
+    "Buca stradale":"🕳️",
+    "Rifiuti / Discarica abusiva":"🚮",
+    "Veicolo abbandonato":"🚗",
+    "Illuminazione pubblica guasta":"💡",
+    "Segnaletica danneggiata":"🚧",
+    "Materiali pericolosi":"☣️",
+    "Perdita d'acqua":"💧",
+    "Arredo urbano danneggiato":"🧱"
+  };
+  return icons[category] || "📍";
+}
+
+function categoryColor(category){
+  const colors = {
+    "Buca stradale":"#ffc107",
+    "Rifiuti / Discarica abusiva":"#d32f2f",
+    "Veicolo abbandonato":"#616161",
+    "Illuminazione pubblica guasta":"#ffeb3b",
+    "Segnaletica danneggiata":"#f57c00",
+    "Materiali pericolosi":"#7b1fa2",
+    "Perdita d'acqua":"#1976d2",
+    "Arredo urbano danneggiato":"#795548"
+  };
+
+  return colors[category] || "#c62828";
+}
+
+function markerIcon(report){
+  const status = normalizeStatus(report);
+
+  if(status === "risolta"){
+    return L.divIcon({
+      html:`<div class="marker resolved">⭐</div>`,
+      className:"",
+      iconSize:[44,44],
+      iconAnchor:[22,22],
+      popupAnchor:[0,-20]
+    });
+  }
+
+  const workClass = status === "in_lavorazione" ? "work" : "";
+  const color = categoryColor(report.categoria);
+
+  return L.divIcon({
+    html:`
+      <div class="marker ${workClass}" style="background:${color}">
+        ${categoryEmoji(report.categoria)}
+      </div>
+    `,
+    className:"",
+    iconSize:[44,44],
+    iconAnchor:[22,22],
+    popupAnchor:[0,-20]
+  });
+}
+
+function initMap(){
+  if(map) return;
+
+  map = L.map("municipalityMap").setView([41.1171,16.8719],13);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    maxZoom:19,
+    attribution:"© OpenStreetMap"
+  }).addTo(map);
+
+  markerClusterGroup = L.markerClusterGroup({
+    showCoverageOnHover:false,
+    spiderfyOnMaxZoom:true,
+    removeOutsideVisibleBounds:true,
+    animate:true,
+    maxClusterRadius:55,
+    disableClusteringAtZoom:17,
+
+    iconCreateFunction(cluster){
+      const count = cluster.getChildCount();
+
+      let backgroundColor = "#ffc107";
+      let size = 42;
+
+      if(count >= 20 && count < 100){
+        backgroundColor = "#d32f2f";
+        size = 48;
+      }else if(count >= 100){
+        backgroundColor = "#7b1fa2";
+        size = 56;
+      }
+
+      const textColor = backgroundColor === "#ffc107" ? "#111" : "#fff";
+
+      return L.divIcon({
+        html:`
+          <div style="
+            width:${size}px;
+            height:${size}px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:50%;
+            background:${backgroundColor};
+            border:3px solid rgba(255,255,255,.94);
+            box-shadow:
+              0 0 0 6px ${backgroundColor}55,
+              0 3px 10px rgba(0,0,0,.4);
+            color:${textColor};
+            font-size:${count >= 100 ? "16px" : "14px"};
+            font-weight:bold;
+          ">
+            ${count}
+          </div>
+        `,
+        className:"",
+        iconSize:[size,size],
+        iconAnchor:[size / 2,size / 2]
+      });
+    }
+  });
+
+  map.addLayer(markerClusterGroup);
+}
+
+function uniqueCategories(){
+  return [...new Set(reports.map(r => String(r.categoria || "").trim()).filter(Boolean))]
+    .sort((a,b) => a.localeCompare(b,"it"));
+}
+
+function rebuildCategories(){
+  const options = uniqueCategories()
+    .map(category => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`)
+    .join("");
+
+  const currentMap = categoryFilter.value;
+  const currentList = listCategoryFilter.value;
+
+  categoryFilter.innerHTML = `<option value="Tutte">Tutte le categorie</option>${options}`;
+  listCategoryFilter.innerHTML = `<option value="Tutte">Tutte le categorie</option>${options}`;
+
+  if([...categoryFilter.options].some(o => o.value === currentMap)) categoryFilter.value = currentMap;
+  if([...listCategoryFilter.options].some(o => o.value === currentList)) listCategoryFilter.value = currentList;
+}
+
+function renderMap(){
+  if(markerClusterGroup){
+    markerClusterGroup.clearLayers();
+  }
+  markers = [];
+
+  const category = categoryFilter.value;
+  const status = mapStatusFilter.value;
+  const bounds = [];
+
+  const visible = reports.filter(report => {
+    if(!dateMatches(report)) return false;
+    if(category !== "Tutte" && report.categoria !== category) return false;
+    if(status !== "Tutti" && normalizeStatus(report) !== status) return false;
+    return Number.isFinite(Number(report.lat)) && Number.isFinite(Number(report.lng));
+  });
+
+  visible.forEach(report => {
+    const marker = L.marker([Number(report.lat),Number(report.lng)],{icon:markerIcon(report)});
+    marker.bindPopup(`
+      <strong>${escapeHtml(report.categoria || "Segnalazione")}</strong><br>
+      ${escapeHtml(report.indirizzo || "")}<br>
+      <button type="button" onclick="window.openMunicipalReport('${report.id}')" style="margin-top:8px;padding:7px 10px;cursor:pointer">
+        Visualizza
+      </button>
+    `);
+    
+    if(markerClusterGroup){
+      markerClusterGroup.addLayer(marker);
+    }
+
+    markers.push(marker);
+    bounds.push([Number(report.lat),Number(report.lng)]);
+  });
+
+  const open = reports.filter(r => normalizeStatus(r) === "aperta").length;
+  const work = reports.filter(r => normalizeStatus(r) === "in_lavorazione").length;
+  const resolved = reports.filter(r => normalizeStatus(r) === "risolta").length;
+
+  mapStats.innerHTML = `<strong>Segnalazioni del territorio</strong><br>🔴 Aperte: ${open}<br>🟠 In lavorazione: ${work}<br>🟢 Risolte: ${resolved}`;
+
+  if(bounds.length === 1) map.setView(bounds[0],16);
+  else if(bounds.length > 1) map.fitBounds(bounds,{padding:[40,40],maxZoom:16});
+}
+
+function sortedListReports(){
+  const category = listCategoryFilter.value;
+
+  const list = reports.filter(report =>
+    dateMatches(report) && normalizeStatus(report) === activeTab &&
+    (category === "Tutte" || report.categoria === category)
+  );
+
+  if(sortFilter.value === "vecchie"){
+    return list.sort((a,b) => (toDate(a.createdAt)?.getTime() || 0) - (toDate(b.createdAt)?.getTime() || 0));
+  }
+
+  if(sortFilter.value === "recenti"){
+    return list.sort((a,b) => (toDate(b.createdAt)?.getTime() || 0) - (toDate(a.createdAt)?.getTime() || 0));
+  }
+
+  return list.sort((a,b) => {
+    const priorityDifference = priorityScore(effectivePriority(b)) - priorityScore(effectivePriority(a));
+    if(priorityDifference !== 0) return priorityDifference;
+    return daysOpen(b) - daysOpen(a);
+  });
+}
+
+function renderList(){
+  const open = reports.filter(r => normalizeStatus(r) === "aperta").length;
+  const work = reports.filter(r => normalizeStatus(r) === "in_lavorazione").length;
+  const resolved = reports.filter(r => normalizeStatus(r) === "risolta").length;
+
+  document.getElementById("openCount").textContent = open;
+  document.getElementById("workCount").textContent = work;
+  document.getElementById("resolvedCount").textContent = resolved;
+
+  const list = sortedListReports();
+
+  if(list.length === 0){
+    reportList.innerHTML = `<div class="empty">Nessuna segnalazione in questa sezione.</div>`;
+    return;
+  }
+
+  reportList.innerHTML = list.map(report => {
+    const days = daysOpen(report);
+    const priority = effectivePriority(report);
+    return `
+      <article class="report-item ${selectedReport?.id === report.id ? "selected" : ""}" data-id="${report.id}">
+        <div class="age-line ${ageClass(days)}"></div>
+        <div>
+          <div class="report-title">${categoryEmoji(report.categoria)} ${escapeHtml(report.categoria || "Segnalazione")}</div>
+          <div class="report-meta">
+            ${escapeHtml(report.indirizzo || "Indirizzo non disponibile")}<br>
+            Aperta da ${days} ${days === 1 ? "giorno" : "giorni"}
+          </div>
+          <span class="priority-badge">Priorità ${escapeHtml(priority)}</span>
+        </div>
+        <div class="report-age">${days} gg<br>›</div>
+      </article>
+    `;
+  }).join("");
+
+  reportList.querySelectorAll(".report-item").forEach(item => {
+    item.addEventListener("click",() => openReport(item.dataset.id));
+  });
+}
+
+function renderAll(){
+  rebuildCategories();
+  renderMap();
+  renderList();
+}
+
+
+function formatDateTime(value){
+  const date = toDate(value);
+  if(!date) return "Data non disponibile";
+  return new Intl.DateTimeFormat("it-IT",{
+    day:"2-digit",
+    month:"2-digit",
+    year:"numeric",
+    hour:"2-digit",
+    minute:"2-digit"
+  }).format(date);
+}
+
+function statusLabel(status){
+  const labels = {
+    aperta:"Segnalazione aperta",
+    in_lavorazione:"Presa in carico / in lavorazione",
+    risolta:"Segnalazione risolta"
+  };
+  return labels[status] || status;
+}
+
+async function imageToPdfData(imageSource){
+  if(!imageSource) return null;
+
+  return new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => {
+      try{
+        const canvas = document.createElement("canvas");
+        const maxWidth = 1400;
+        const scale = Math.min(1,maxWidth / image.width);
+        canvas.width = Math.max(1,Math.round(image.width * scale));
+        canvas.height = Math.max(1,Math.round(image.height * scale));
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0,0,canvas.width,canvas.height);
+        context.drawImage(image,0,0,canvas.width,canvas.height);
+        resolve({
+          data:canvas.toDataURL("image/jpeg",0.82),
+          width:canvas.width,
+          height:canvas.height
+        });
+      }catch(error){
+        console.error(error);
+        resolve(null);
+      }
+    };
+    image.onerror = () => resolve(null);
+    image.src = imageSource;
+  });
+}
+
+function addWrappedText(pdf,text,x,y,maxWidth,lineHeight=6){
+  const lines = pdf.splitTextToSize(String(text || "-"),maxWidth);
+  pdf.text(lines,x,y);
+  return y + (lines.length * lineHeight);
+}
+
+function resetPasswordForm(){
+  currentPasswordInput.value = "";
+  newPasswordInput.value = "";
+  confirmPasswordInput.value = "";
+  passwordMessage.textContent = "";
+  passwordMessage.className = "password-message";
+}
+
+function openPasswordModal(){
+  resetPasswordForm();
+  passwordModal.classList.add("open");
+  passwordModal.setAttribute("aria-hidden","false");
+  setTimeout(() => currentPasswordInput.focus(),50);
+}
+
+function closePasswordModal(){
+  passwordModal.classList.remove("open");
+  passwordModal.setAttribute("aria-hidden","true");
+  resetPasswordForm();
+}
+
+function showPasswordMessage(message,type){
+  passwordMessage.textContent = message;
+  passwordMessage.className = `password-message ${type}`;
+}
+
+async function changeCurrentUserPassword(){
+  const user = auth.currentUser;
+  const currentPassword = currentPasswordInput.value;
+  const newPassword = newPasswordInput.value;
+  const confirmPassword = confirmPasswordInput.value;
+
+  if(!user?.email){
+    showPasswordMessage("Utente autenticato non valido.","error");
+    return;
+  }
+
+  if(!currentPassword || !newPassword || !confirmPassword){
+    showPasswordMessage("Compila tutti i campi.","error");
+    return;
+  }
+
+  if(newPassword.length < 8){
+    showPasswordMessage("La nuova password deve contenere almeno 8 caratteri.","error");
+    return;
+  }
+
+  if(newPassword !== confirmPassword){
+    showPasswordMessage("Le due nuove password non coincidono.","error");
+    return;
+  }
+
+  if(newPassword === currentPassword){
+    showPasswordMessage("La nuova password deve essere diversa da quella attuale.","error");
+    return;
+  }
+
+  savePasswordBtn.disabled = true;
+  savePasswordBtn.textContent = "Salvataggio...";
+
+  try{
+    const credential = EmailAuthProvider.credential(user.email,currentPassword);
+    await reauthenticateWithCredential(user,credential);
+    await updatePassword(user,newPassword);
+
+    showPasswordMessage("Password aggiornata correttamente.","success");
+
+    setTimeout(() => {
+      closePasswordModal();
+    },1400);
+  }catch(error){
+    console.error(error);
+
+    let message = "Impossibile aggiornare la password.";
+
+    if(
+      error.code === "auth/invalid-credential" ||
+      error.code === "auth/wrong-password"
+    ){
+      message = "La password attuale non è corretta.";
+    }else if(error.code === "auth/weak-password"){
+      message = "La nuova password è troppo debole.";
+    }else if(error.code === "auth/too-many-requests"){
+      message = "Troppi tentativi. Attendi qualche minuto e riprova.";
+    }else if(error.code === "auth/requires-recent-login"){
+      message = "Per sicurezza devi uscire e accedere nuovamente prima di cambiare la password.";
+    }
+
+    showPasswordMessage(message,"error");
+  }finally{
+    savePasswordBtn.disabled = false;
+    savePasswordBtn.textContent = "Salva nuova password";
+  }
+}
+
+
+function dateMatches(r){const d=toDate(r.createdAt); const a=$("fromDate").value,b=$("toDate").value; return (!a&&!b)||!!d&&(!a||d>=new Date(a+"T00:00:00"))&&(!b||d<=new Date(b+"T23:59:59.999"));}
+function openReport(id){const r=reports.find(x=>x.id===id);if(!r)return;selectedReport=r;detailTitle.textContent=r.categoria||"Segnalazione";detailSummary.innerHTML="";for(const t of [r.indirizzo,statusLabel(normalizeStatus(r)),formatDateTime(r.createdAt),r.descrizione]){const p=document.createElement("p");p.textContent=t||"";detailSummary.append(p);}if(/^data:image\/(jpeg|png|webp);base64,/i.test(r.immagineBase64||"")){const i=document.createElement("img");i.className="detail-photo";i.src=r.immagineBase64;detailSummary.append(i);}const a=document.createElement("a");a.href="https://territoriolive.it/?segnalazione="+encodeURIComponent(r.id);a.textContent="Apri segnalazione pubblica";a.target="_blank";a.rel="noopener";detailSummary.append(a);details.style.display="block";renderList();}
+window.openMunicipalReport=openReport;
+$("closeDetailsBtn").onclick=()=>{details.style.display="none";selectedReport=null;renderList();};
+for(const id of ["categoryFilter","mapStatusFilter","listCategoryFilter","sortFilter","fromDate","toDate"])$(id).onchange=()=>{renderMap();renderList();};
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{activeTab=t.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));renderList();});
+passwordBtn.onclick=openPasswordModal;closePasswordBtn.onclick=cancelPasswordBtn.onclick=closePasswordModal;savePasswordBtn.onclick=changeCurrentUserPassword;
+$("logoutBtn").onclick=()=>signOut(auth);
+$("loginForm").onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value);$("password").value="";}catch(e){$("message").textContent="Accesso non riuscito.";}};
+function permitted(p){return p.ruolo==="associazione"&&p.attivo===true&&(p.piano==="pilota"|| (toDate(p.scadenza)?.getTime()||0)>Date.now());}
+onAuthStateChanged(auth,async u=>{if(unsubscribeReports)unsubscribeReports();reports=[];currentProfile=null;$("app").style.display="none";$("login").style.display="block";details.style.display="none";if(!u)return;try{const snap=await getDoc(doc(db,"utentiAssociazioni",u.uid));const p=snap.data();if(!p||!permitted(p)||!p.comune)throw Error("Profilo non abilitato o abbonamento scaduto.");currentProfile=p;$("municipalityName").textContent=p.nome||"Associazione";$("provinceName").textContent=p.comune+" · "+(p.piano==="pilota"?"Pilota gratuito":"Abbonamento annuale");$("login").style.display="none";$("app").style.display="block";initMap();map.setView([Number(p.lat)||45.4642,Number(p.lng)||9.19],Number(p.zoom)||12);setTimeout(()=>map.invalidateSize(),100);unsubscribeReports=onSnapshot(query(collection(db,"segnalazioni"),where("comune","==",p.comune)),snap=>{reports=snap.docs.map(d=>({...d.data(),id:d.id})).filter(r=>!p.provincia||!r.provincia||r.provincia===p.provincia);renderAll();},()=>alert("Lettura non autorizzata: verificare regole Firestore."));}catch(e){$("message").textContent=e.message;await signOut(auth);}});
+$("exportBtn").onclick=async()=>{if(!currentProfile||!permitted(currentProfile))return;const btn=$("exportBtn");btn.disabled=true;try{const list=reports.filter(r=>dateMatches(r)&&(categoryFilter.value==="Tutte"||r.categoria===categoryFilter.value)&&(mapStatusFilter.value==="Tutti"||normalizeStatus(r)===mapStatusFilter.value));if(!list.length){alert("Nessuna segnalazione da esportare.");return;}const pdf=new window.jspdf.jsPDF();pdf.setFontSize(18);pdf.text("Territorio Live - Report territoriale",15,20);pdf.setFontSize(11);let y=addWrappedText(pdf,currentProfile.nome+" - "+currentProfile.comune,15,32,180);y=addWrappedText(pdf,"Generato: "+new Date().toLocaleString("it-IT")+" | Segnalazioni: "+list.length,15,y+5,180);addWrappedText(pdf,"Documento informativo: non costituisce comunicazione ufficiale al Comune.",15,y+8,180);for(const r of list){pdf.addPage();pdf.setFontSize(15);y=addWrappedText(pdf,r.categoria,15,20,180,7);pdf.setFontSize(11);for(const t of [r.indirizzo,statusLabel(normalizeStatus(r)),formatDateTime(r.createdAt),"GPS: "+r.lat+", "+r.lng])y=addWrappedText(pdf,t,15,y+5,180);const lines=pdf.splitTextToSize(String(r.descrizione||""),180);for(const line of lines){if(y>270){pdf.addPage();y=20;}pdf.text(line,15,y+=5);}const im=await imageToPdfData(r.immagineBase64);if(im){if(y>170){pdf.addPage();y=20;}const w=Math.min(170,95*im.width/im.height),h=w*im.height/im.width;pdf.addImage(im.data,"JPEG",15,y+8,w,h);y+=h+12;}if(y>270){pdf.addPage();y=20;}pdf.textWithLink("Apri segnalazione online",15,y+8,{url:"https://territoriolive.it/?segnalazione="+encodeURIComponent(r.id)});}pdf.save("TerritorioLive-report.pdf");}catch(e){alert("Errore esportazione: "+e.message);}finally{btn.disabled=false;}};
+</script></body></html>
