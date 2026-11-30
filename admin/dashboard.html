@@ -1053,7 +1053,7 @@ body.image-viewer-open{
 <div id="requestsPanel" aria-hidden="true" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.82);z-index:9001">
 <section class="municipalities-card" role="dialog" aria-modal="true" aria-labelledby="requestsTitle">
 <div class="municipalities-header"><h2 id="requestsTitle">Richieste di attivazione</h2><button id="closeRequestsBtn" type="button" style="background:#333;color:white;border:0;border-radius:50%;width:42px;height:42px;font-size:26px;cursor:pointer" aria-label="Chiudi">×</button></div>
-<div class="municipalities-content"><p>Approva la richiesta, poi registra e attiva l’account dalla gestione associazioni.</p><div id="requestsList" aria-live="polite">Caricamento...</div></div>
+<div class="municipalities-content"><p>Approva la richiesta, poi registra e attiva l’account dalla gestione Comuni o Associazioni, secondo la tipologia.</p><div id="requestsList" aria-live="polite">Caricamento...</div></div>
 </section></div>
 <div id="municipalitiesPanel" aria-hidden="true">
   <section class="municipalities-card" role="dialog" aria-modal="true" aria-labelledby="municipalitiesTitle">
@@ -1064,7 +1064,7 @@ body.image-viewer-open{
 
     <div class="municipalities-content">
       <form id="municipalityForm">
-        <input id="municipalityDocumentId" type="hidden">
+        <input id="municipalityDocumentId" type="hidden"><input id="municipalityRequestId" type="hidden">
 
         <div class="municipality-field">
           <label for="municipalityName">Comune / Ente *</label>
@@ -1097,7 +1097,7 @@ body.image-viewer-open{
         </div>
 
         <div class="municipality-field full">
-          <label for="municipalityUid">UID Firebase (lascia vuoto finché l’account non è stato creato)</label>
+          <label for="municipalityUid">UID Firebase (automatico per nuovi account attivi)</label>
           <input id="municipalityUid" type="text" placeholder="UID utente Firebase">
         </div>
 
@@ -2604,6 +2604,7 @@ function clearMunicipalityMessage(){
 function resetMunicipalityForm(){
   municipalityForm.reset();
   municipalityDocumentId.value = "";
+  document.getElementById("municipalityRequestId").value = "";
   municipalityStatus.value = "in_attesa";
   municipalityPlan.value = "trial";
   municipalityBillingFrequency.value = "annuale_anticipata";
@@ -2782,6 +2783,7 @@ function renderMunicipalities(){
           <button class="edit-municipality-btn" type="button" data-action="edit" data-id="${escapeHtml(item.id)}">Modifica</button>
           ${status !== "attivo" ? `<button class="activate-municipality-btn" type="button" data-action="activate" data-id="${escapeHtml(item.id)}">Attiva 90 gg</button>` : `<button class="disable-municipality-btn" type="button" data-action="disable" data-id="${escapeHtml(item.id)}">Disattiva</button>`}
           ${status === "attivo" && subscription.piano === "trial" ? `<button class="renew-municipality-btn" type="button" data-action="renew" data-id="${escapeHtml(item.id)}">Rinnova trial</button>` : ""}
+          ${item.uid && item.email ? `<button class="edit-municipality-btn" type="button" data-action="password" data-id="${escapeHtml(item.id)}">Reinvia link password</button>` : ""}
           <button class="delete-municipality-btn" type="button" data-action="delete" data-id="${escapeHtml(item.id)}">Elimina</button>
         </div>
       </div>
@@ -2811,6 +2813,7 @@ function editMunicipality(id){
 
   const subscription = getMunicipalitySubscription(item);
 
+  document.getElementById("municipalityRequestId").value = "";
   municipalityDocumentId.value = item.id;
   municipalityName.value = item.comune || "";
   municipalityProvince.value = item.provincia || "";
@@ -3115,7 +3118,9 @@ document.addEventListener("keydown",event => {
 
 municipalityForm.addEventListener("submit",async event => {
   event.preventDefault();
+  if(auth.currentUser?.uid!==ADMIN_UID || saveMunicipalityBtn.disabled)return;
   clearMunicipalityMessage();
+  const requestId=document.getElementById("municipalityRequestId").value;
 
   const existingId = municipalityDocumentId.value.trim();
   const generatedId = municipalitySlug(municipalityName.value);
@@ -3200,18 +3205,42 @@ municipalityForm.addEventListener("submit",async event => {
     aggiornatoDa:auth.currentUser?.email || "admin"
   };
 
+  let created=null, attempted=false, committed=false;
   try{
-    await setDoc(doc(db,"utentiComuni",documentId),data,{merge:true});
+    const ref=doc(db,"utentiComuni",documentId);
+    const old=await getDoc(ref);
+    if(!existingId && old.exists())throw Error("Comune già registrato: usa Modifica, senza sovrascrivere il profilo.");
+    if(existingId && !old.exists())throw Error("Profilo non più disponibile.");
+    if(existingId && old.data().uid && (old.data().uid!==data.uid || String(old.data().email||"").toLowerCase()!==data.email))throw Error("Non modificare UID o email di un account esistente.");
+    if(requestId){
+      const r=await getDoc(doc(db,"richiesteAttivazione",requestId));
+      if(!r.exists()||r.data().stato!=="approvata"||r.data().tipo!=="comune"||String(r.data().email).trim().toLowerCase()!==data.email)throw Error("Richiesta non valida o email modificata.");
+      if(!isNewActiveTrial||data.uid)throw Error("Per la richiesta usa trial attivo e UID automatico.");
+      data.richiestaId=requestId;
+    }
+    if(data.uid===ADMIN_UID)throw Error("UID amministratore non consentito.");
+    if(!data.uid && selectedStatus==="attivo"){
+      if(!confirm("Creare l’account per "+data.email+" e inviare il link password?"))return;
+      const password=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("")+"Aa1!";
+      created=(await createUserWithEmailAndPassword(provisioningAuth,data.email,password)).user;
+      data.uid=created.uid;
+    }
+    const batch=writeBatch(db);batch.set(ref,data,{merge:true});
+    if(requestId)batch.update(doc(db,"richiesteAttivazione",requestId),{stato:"attivata",uid:data.uid,dataGestione:serverTimestamp()});
+    attempted=true;await batch.commit();committed=true;
     showMunicipalityMessage(existingId ? "Comune aggiornato." : "Comune creato correttamente.","success");
     await loadMunicipalities();
     if(!existingId){
       resetMunicipalityForm();
       showMunicipalityMessage("Comune creato correttamente.","success");
     }
+    if(created){try{await sendPasswordResetEmail(provisioningAuth,data.email);showMunicipalityMessage("Account attivato. Invio email password richiesto a Firebase.","success");}catch(e){showMunicipalityMessage("Account attivato, email non inviata. Usa Reinvia link password.","error");}}
   }catch(error){
     console.error("Errore salvataggio Comune:",error);
-    showMunicipalityMessage("Salvataggio non riuscito. Controlla le regole Firestore.","error");
+    if(created&&!attempted){try{await deleteUser(created);}catch(e){console.error(e);}}
+    showMunicipalityMessage((error.code==="auth/email-already-in-use"?"Email già registrata: verifica Firebase.":error.message)+(created&&!committed&&attempted?" Verifica profilo e UID "+created.uid+" prima di riprovare.":""),"error");
   }finally{
+    if(created)await signOut(provisioningAuth).catch(console.error);
     saveMunicipalityBtn.disabled = false;
     saveMunicipalityBtn.textContent = municipalityDocumentId.value ? "Aggiorna Comune" : "Salva Comune";
   }
@@ -3222,6 +3251,13 @@ municipalitiesList.addEventListener("click",event => {
   if(!button) return;
   const id = button.dataset.id;
   const action = button.dataset.action;
+  if(auth.currentUser?.uid!==ADMIN_UID)return;
+  if(action === "password"){
+    const item=municipalities.find(x=>x.id===id);
+    if(item?.email && confirm("Inviare il link password a "+item.email+"?")){
+      button.disabled=true;sendPasswordResetEmail(provisioningAuth,item.email).then(()=>alert("Invio richiesto a Firebase.")).catch(()=>alert("Invio non riuscito.")).finally(()=>button.disabled=false);
+    }
+  }
   if(action === "edit") editMunicipality(id);
   if(action === "renew") renewMunicipality(id,button);
   if(action === "activate") activateMunicipality(id);
@@ -3377,6 +3413,11 @@ function startRequestsListener(){
  for(const [label,status,cls] of (r.stato==="attivata"?[]:r.stato==="in_attesa"?[["Approva","approvata","activate-municipality-btn"],["Rifiuta","rifiutata","delete-municipality-btn"]]:[["Riapri richiesta","in_attesa","edit-municipality-btn"]])){
  const btn=document.createElement("button");btn.type="button";btn.className=cls;btn.textContent=label;btn.addEventListener("click",async()=>{if(auth.currentUser?.uid!==ADMIN_UID||!confirm(label+"?"))return;btn.disabled=true;try{await updateDoc(doc(db,"richiesteAttivazione",r.id),{stato:status,dataGestione:serverTimestamp()});}catch(e){console.error(e);alert("Impossibile aggiornare la richiesta.");}finally{btn.disabled=false;}});actions.append(btn);}
  if(r.stato==="approvata" && ["associazione","comitato cittadino","comitato"].includes(String(r.tipo).toLowerCase())){const b=document.createElement("button");b.textContent="Registra associazione";b.className="activate-municipality-btn";b.onclick=()=>assocFromRequest(r);actions.append(b);}
+ if(r.stato==="approvata" && r.tipo==="comune"){
+ const b=document.createElement("button");b.textContent="Registra Comune";b.className="activate-municipality-btn";b.onclick=()=>{
+ if(auth.currentUser?.uid!==ADMIN_UID)return;
+ resetMunicipalityForm();document.getElementById("municipalityRequestId").value=r.id;
+ municipalityName.value=r.comune||r.nome||"";municipalityProvince.value=r.provincia||"";municipalityEmail.value=r.email||"";municipalityContact.value=r.referente||"";municipalityPhone.value=r.telefono||"";municipalityContactRole.value=r.ruolo||"";municipalityStatus.value="attivo";municipalityPlan.value="trial";saveMunicipalityBtn.textContent="Salva / attiva account";closeRequests();openMunicipalitiesPanel();};actions.append(b);}
  card.append(actions);requestsList.append(card);
  }
  },error=>{console.error(error);requestsCount.textContent="!";requestsList.textContent="Errore nel caricamento delle richieste. Verifica le regole Firebase.";});
