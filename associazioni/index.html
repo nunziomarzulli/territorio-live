@@ -510,7 +510,7 @@ main{display:grid;grid-template-columns:minmax(0,3fr) minmax(330px,1fr);height:c
   .municipality{display:none}
   .map-stats{display:none}
 }
-</style><style>#login{max-width:420px;margin:8vh auto;padding:24px;background:white;border-radius:14px}#login input,#login button{display:block;width:100%;padding:12px;margin:10px 0}#loading{display:none}.panel-tools input{min-width:0;width:50%}#exportBtn{background:#198754;color:white}.municipality{display:block!important}header{height:auto;min-height:76px;grid-template-columns:1fr auto}main{height:calc(100dvh - 90px)}@media(max-width:720px){main{height:auto}.header-actions{flex-wrap:wrap}}</style><style>#blockedAssociation{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#eef2f5,#dce4ea);padding:20px;z-index:900}.assoc-card{width:100%;max-width:680px;background:white;border-radius:18px;overflow:hidden;box-shadow:0 20px 55px #17202a33}.assoc-head{background:#17202a;color:white;padding:22px;font-size:20px;font-weight:bold}.assoc-head span{color:#20b86b}.assoc-body{padding:24px}.assoc-body h2{margin:0 0 10px}.assoc-meta,.assoc-actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.assoc-meta div{flex:1;min-width:130px;background:#f5f7f8;border:1px solid #dce4ea;border-radius:10px;padding:12px}.assoc-meta small{display:block;color:#536579;font-weight:bold;margin-bottom:6px}.assoc-alert{background:#fff0f0;color:#a51c1c;border:1px solid #f4b4b4;padding:14px;border-radius:9px}.assoc-actions{margin-bottom:0}.assoc-actions button{flex:1;min-width:130px;border:0;border-radius:8px;padding:14px;color:white;font-weight:bold;cursor:pointer}#assocRenew{background:#1565c0}#assocPassword{background:#37474f}#assocExit{background:#c62828}#passwordModal{z-index:2000}</style></head><body><section id="blockedAssociation"><div class="assoc-card"><div class="assoc-head">Territorio <span>Live</span> — Associazioni</div><div class="assoc-body"><h2 id="assocBlockedTitle">Abbonamento scaduto</h2><p>L’account Firebase resta valido, ma le funzioni operative della Dashboard Associazioni sono bloccate.</p><div class="assoc-meta"><div><small>ASSOCIAZIONE</small><strong id="assocBlockedName"></strong></div><div><small>PIANO</small><strong id="assocBlockedPlan"></strong></div><div><small>SCADENZA</small><strong id="assocBlockedExpiry"></strong></div></div><div class="assoc-alert" id="assocBlockedMessage"></div><div class="assoc-actions"><button id="assocRenew">Richiedi rinnovo</button><button id="assocPassword">Cambia password</button><button id="assocExit">Esci</button></div></div></div></section><div id="login"><h1>Territorio Live</h1><h2>Area associazioni</h2><form id="loginForm"><input id="email" type="email" required placeholder="Email"><input id="password" type="password" required placeholder="Password"><button>Accedi</button></form><p id="message" role="alert"></p></div><div id="app"><header><div class="identity"><div class="logo">Territorio <span>Live</span></div><div class="municipality"><h1 id="municipalityName"></h1><p id="provinceName"></p></div></div><div class="header-actions"><button id="exportBtn" class="header-btn">Esporta PDF</button><button id="passwordBtn" class="header-btn">Cambia password</button><button id="logoutBtn" class="header-btn">Esci</button></div></header>  <main>
+</style><style>#login{max-width:420px;margin:8vh auto;padding:24px;background:white;border-radius:14px}#login input,#login button{display:block;width:100%;padding:12px;margin:10px 0}#loading{display:none}.panel-tools input{min-width:0;width:50%}#exportBtn{background:#198754;color:white}.municipality{display:block!important}header{height:auto;min-height:76px;grid-template-columns:1fr auto}main{height:calc(100dvh - 90px)}@media(max-width:720px){main{height:auto}.header-actions{flex-wrap:wrap}}</style><style>#blockedAssociation{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#eef2f5,#dce4ea);padding:20px;z-index:900}.assoc-card{width:100%;max-width:680px;background:white;border-radius:18px;overflow:hidden;box-shadow:0 20px 55px #17202a33}.assoc-head{background:#17202a;color:white;padding:22px;font-size:20px;font-weight:bold}.assoc-head span{color:#20b86b}.assoc-body{padding:24px}.assoc-body h2{margin:0 0 10px}.assoc-meta,.assoc-actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.assoc-meta div{flex:1;min-width:130px;background:#f5f7f8;border:1px solid #dce4ea;border-radius:10px;padding:12px}.assoc-meta small{display:block;color:#536579;font-weight:bold;margin-bottom:6px}.assoc-alert{background:#fff0f0;color:#a51c1c;border:1px solid #f4b4b4;padding:14px;border-radius:9px}.assoc-actions{margin-bottom:0}.assoc-actions button{flex:1;min-width:130px;border:0;border-radius:8px;padding:14px;color:white;font-weight:bold;cursor:pointer}#assocRenew{background:#1565c0}#assocPassword{background:#37474f}#assocExit{background:#c62828}#passwordModal{z-index:2000}</style><style>#territoryTools{display:flex;flex-direction:column;gap:7px;padding:10px;border-bottom:1px solid #ddd}#territoryTools select,#territoryTools button{padding:8px;border:1px solid #ccd5dd;border-radius:7px;background:white}#territoryNote{font-size:11px;color:#536579}#sidePanel{min-height:0}</style></head><body><section id="blockedAssociation"><div class="assoc-card"><div class="assoc-head">Territorio <span>Live</span> — Associazioni</div><div class="assoc-body"><h2 id="assocBlockedTitle">Abbonamento scaduto</h2><p>L’account Firebase resta valido, ma le funzioni operative della Dashboard Associazioni sono bloccate.</p><div class="assoc-meta"><div><small>ASSOCIAZIONE</small><strong id="assocBlockedName"></strong></div><div><small>PIANO</small><strong id="assocBlockedPlan"></strong></div><div><small>SCADENZA</small><strong id="assocBlockedExpiry"></strong></div></div><div class="assoc-alert" id="assocBlockedMessage"></div><div class="assoc-actions"><button id="assocRenew">Richiedi rinnovo</button><button id="assocPassword">Cambia password</button><button id="assocExit">Esci</button></div></div></div></section><div id="login"><h1>Territorio Live</h1><h2>Area associazioni</h2><form id="loginForm"><input id="email" type="email" required placeholder="Email"><input id="password" type="password" required placeholder="Password"><button>Accedi</button></form><p id="message" role="alert"></p></div><div id="app"><header><div class="identity"><div class="logo">Territorio <span>Live</span></div><div class="municipality"><h1 id="municipalityName"></h1><p id="provinceName"></p></div></div><div class="header-actions"><button id="exportBtn" class="header-btn">Esporta PDF</button><button id="passwordBtn" class="header-btn">Cambia password</button><button id="logoutBtn" class="header-btn">Esci</button></div></header>  <main>
     <section id="mapSection">
       <div id="municipalityMap"></div>
 
@@ -535,7 +535,7 @@ main{display:grid;grid-template-columns:minmax(0,3fr) minmax(330px,1fr);height:c
       </div>
     </section>
 
-    <aside id="sidePanel">
+    <aside id="sidePanel"><div id="territoryTools"><button id="loadAreas" type="button">Carica Municipi e quartieri</button><select id="districtFilter" aria-label="Municipio"><option value="">Tutti i Municipi</option></select><select id="quarterFilter" aria-label="Quartiere"><option value="">Tutti i quartieri</option></select><small id="territoryNote" aria-live="polite">Intero Comune. Confini disponibili tramite OpenStreetMap.</small><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="font-size:10px">Dati geografici © OpenStreetMap contributors · ODbL</a></div>
       <div class="tabs">
         <button class="tab active" data-tab="aperta">Aperte <span id="openCount" class="count">0</span></button>
         <button class="tab" data-tab="in_lavorazione">In lavorazione <span id="workCount" class="count">0</span></button>
@@ -593,7 +593,7 @@ main{display:grid;grid-template-columns:minmax(0,3fr) minmax(330px,1fr);height:c
   </div>
 </section>
 
-<section id="details"><div class="details-header"><h2 id="detailTitle"></h2><button id="closeDetailsBtn" class="close-btn">✕</button></div><div class="details-body"><div id="detailSummary"></div></div></section><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script type="module">
+<section id="details"><div class="details-header"><h2 id="detailTitle"></h2><button id="closeDetailsBtn" class="close-btn">✕</button></div><div class="details-body"><div id="detailSummary"></div></div></section><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/osmtogeojson@3.0.0-beta.5/osmtogeojson.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@6.5.0/turf.min.js"></script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,EmailAuthProvider,reauthenticateWithCredential,updatePassword} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {getFirestore,doc,getDoc,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
@@ -612,6 +612,22 @@ const auth=getAuth(associationApp),db=getFirestore(associationApp);
 const $=id=>document.getElementById(id);
 const categoryFilter=$("categoryFilter"),mapStatusFilter=$("mapStatusFilter"),listCategoryFilter=$("listCategoryFilter"),sortFilter=$("sortFilter"),reportList=$("reportList"),mapStats=$("mapStats"),details=$("details"),detailTitle=$("detailTitle"),detailSummary=$("detailSummary"),passwordBtn=$("passwordBtn"),passwordModal=$("passwordModal"),closePasswordBtn=$("closePasswordBtn"),cancelPasswordBtn=$("cancelPasswordBtn"),savePasswordBtn=$("savePasswordBtn"),currentPasswordInput=$("currentPasswordInput"),newPasswordInput=$("newPasswordInput"),confirmPasswordInput=$("confirmPasswordInput"),passwordMessage=$("passwordMessage");
 let map=null,markerClusterGroup=null,markers=[],reports=[],currentProfile=null,selectedReport=null,activeTab="aperta",unsubscribeReports=null;
+let areas=[],areaLayer=null,areaVersion=0;
+const df=$("districtFilter"),qf=$("quarterFilter"),areaNote=$("territoryNote"),loadAreas=$("loadAreas");
+function areaOptions(){for(const [el,kind,label] of [[df,"district","Tutti i Municipi"],[qf,"quarter","Tutti i quartieri"]]){el.replaceChildren(new Option(label,""));for(const a of areas.filter(a=>a.kind===kind).sort((a,b)=>a.name.localeCompare(b.name,"it",{numeric:true})))el.add(new Option(a.name,a.id));}}
+function resetAreas(){areaVersion++;areas=[];areaOptions();loadAreas.disabled=false;areaNote.textContent="Intero Comune. Carica le suddivisioni disponibili.";if(areaLayer){areaLayer.remove();areaLayer=null;}}
+function contains(a,r){if(r.lat==null||r.lng==null||r.lat===""||r.lng==="")return false;const pt=[Number(r.lng),Number(r.lat)];if(!pt.every(Number.isFinite))return false;return turf.booleanPointInPolygon(pt,a.feature);}
+function selectedAreas(){return [df.value,qf.value].filter(Boolean).map(id=>areas.find(a=>a.id===id)).filter(Boolean);}
+function areaMatches(r){return selectedAreas().every(a=>contains(a,r));}
+function areaLabel(){return selectedAreas().map(a=>a.name).join(" / ")||"Intero Comune";}
+function areaChanged(){if(areaLayer){areaLayer.remove();areaLayer=null;}const chosen=selectedAreas();if(chosen.length&&map){areaLayer=L.geoJSON(chosen.map(a=>a.feature),{interactive:false,style:{color:"#1565c0",weight:2,fillOpacity:.08}}).addTo(map);}selectedReport=null;details.style.display="none";renderAll();if(areaLayer&&areaLayer.getBounds().isValid())map.fitBounds(areaLayer.getBounds(),{padding:[25,25],maxZoom:16});}
+df.onchange=()=>{qf.value="";areaChanged();};qf.onchange=areaChanged;
+loadAreas.onclick=async()=>{if(!currentProfile||!permitted(currentProfile))return;const p=currentProfile,v=++areaVersion;loadAreas.disabled=true;areaNote.textContent="Ricerca confini in corso…";try{
+ const city=String(p.comune).trim();const key="tl-osm-v1:"+city+":"+String(p.provincia||"");let data=null;try{const c=JSON.parse(localStorage.getItem(key)||"null");if(c&&Date.now()-c.time<30*86400000)data=c.data;}catch(e){}
+ if(!data){const literal=JSON.stringify(city);const queryText=`[out:json][timeout:35];area["ISO3166-1"="IT"][admin_level=2]->.it;rel(area.it)[boundary=administrative][admin_level=8][name=${literal}]->.city;.city out tags center;.city map_to_area->.c;(rel(area.c)[boundary=administrative][admin_level~"^(9|10|11)$"];rel(area.c)[place~"^(suburb|quarter|neighbourhood)$"];way(area.c)[place~"^(suburb|quarter|neighbourhood)$"];);out geom;`;
+ const response=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:new URLSearchParams({data:queryText}),signal:AbortSignal.timeout(45000)});if(!response.ok)throw Error("Servizio non disponibile");const raw=await response.json();if(raw.remark)throw Error("Risposta incompleta");const cities=raw.elements.filter(e=>e.tags?.admin_level==="8");if(cities.length!==1)throw Error("Comune non identificato univocamente");const gj=osmtogeojson({...raw,elements:raw.elements.filter(e=>e.tags?.admin_level!=="8")});data=gj.features.filter(f=>["Polygon","MultiPolygon"].includes(f.geometry?.type)&&f.properties?.name).map(f=>({id:String(f.id),name:f.properties.name,kind:/^(9|10)$/.test(f.properties.admin_level||"")?"district":"quarter",feature:f}));try{localStorage.setItem(key,JSON.stringify({time:Date.now(),data}));}catch(e){} }
+ if(v!==areaVersion||currentProfile!==p)return;areas=data;areaOptions();areaNote.textContent=areas.length?"Confini OSM indicativi: "+areas.filter(a=>a.kind==="district").length+" Municipi/circoscrizioni, "+areas.filter(a=>a.kind==="quarter").length+" quartieri.":"Nessun confine disponibile. Resta attivo l’intero Comune.";areaChanged();
+ }catch(e){if(v===areaVersion)areaNote.textContent="Confini non disponibili: "+e.message+". Resta disponibile l’intero Comune.";}finally{if(v===areaVersion)loadAreas.disabled=false;}};
 function escapeHtml(value){
   return String(value ?? "")
     .replaceAll("&","&amp;")
@@ -824,7 +840,7 @@ function renderMap(){
   const bounds = [];
 
   const visible = reports.filter(report => {
-    if(!dateMatches(report)) return false;
+    if(!areaMatches(report)||!dateMatches(report)) return false;
     if(category !== "Tutte" && report.categoria !== category) return false;
     if(status !== "Tutti" && normalizeStatus(report) !== status) return false;
     return Number.isFinite(Number(report.lat)) && Number.isFinite(Number(report.lng));
@@ -848,9 +864,9 @@ function renderMap(){
     bounds.push([Number(report.lat),Number(report.lng)]);
   });
 
-  const open = reports.filter(r => normalizeStatus(r) === "aperta").length;
-  const work = reports.filter(r => normalizeStatus(r) === "in_lavorazione").length;
-  const resolved = reports.filter(r => normalizeStatus(r) === "risolta").length;
+  const open = reports.filter(r => areaMatches(r) && dateMatches(r) && normalizeStatus(r) === "aperta").length;
+  const work = reports.filter(r => areaMatches(r) && dateMatches(r) && normalizeStatus(r) === "in_lavorazione").length;
+  const resolved = reports.filter(r => areaMatches(r) && dateMatches(r) && normalizeStatus(r) === "risolta").length;
 
   mapStats.innerHTML = `<strong>Segnalazioni del territorio</strong><br>🔴 Aperte: ${open}<br>🟠 In lavorazione: ${work}<br>🟢 Risolte: ${resolved}`;
 
@@ -862,7 +878,7 @@ function sortedListReports(){
   const category = listCategoryFilter.value;
 
   const list = reports.filter(report =>
-    dateMatches(report) && normalizeStatus(report) === activeTab &&
+    areaMatches(report) && dateMatches(report) && normalizeStatus(report) === activeTab &&
     (category === "Tutte" || report.categoria === category)
   );
 
@@ -882,9 +898,9 @@ function sortedListReports(){
 }
 
 function renderList(){
-  const open = reports.filter(r => normalizeStatus(r) === "aperta").length;
-  const work = reports.filter(r => normalizeStatus(r) === "in_lavorazione").length;
-  const resolved = reports.filter(r => normalizeStatus(r) === "risolta").length;
+  const open = reports.filter(r => areaMatches(r) && dateMatches(r) && normalizeStatus(r) === "aperta").length;
+  const work = reports.filter(r => areaMatches(r) && dateMatches(r) && normalizeStatus(r) === "in_lavorazione").length;
+  const resolved = reports.filter(r => areaMatches(r) && dateMatches(r) && normalizeStatus(r) === "risolta").length;
 
   document.getElementById("openCount").textContent = open;
   document.getElementById("workCount").textContent = work;
@@ -1097,7 +1113,7 @@ function planLabel(p){return ({pilota:"Pilota gratuito",trial:"Trial gratuito",a
 function expiryLabel(p){return expiry(p)?.toLocaleDateString("it-IT")||(plan(p)==="pilota"?"Senza scadenza":"Non impostata");}
 function access(p){const d=expiry(p),status=String(p?.abbonamento?.stato??p?.stato??(p?.attivo===true?"attivo":"in_attesa"));if(d&&d.getTime()<=Date.now()||status==="scaduto")return "Abbonamento scaduto";if(p?.attivo!==true||!["attivo","trial"].includes(status))return "Abbonamento non attivo";if(!d&&plan(p)!=="pilota")return "Abbonamento non configurato";return "";}
 function permitted(p){return p?.ruolo==="associazione"&&!access(p);}
-function stopReports(){if(unsubscribeReports){unsubscribeReports();unsubscribeReports=null;}reports=[];selectedReport=null;details.style.display="none";}
+function stopReports(){resetAreas();if(unsubscribeReports){unsubscribeReports();unsubscribeReports=null;}reports=[];selectedReport=null;details.style.display="none";}
 function showBlocked(p){stopReports();$("app").style.display="none";$("login").style.display="none";$("blockedAssociation").style.display="flex";$("assocBlockedTitle").textContent=access(p);$("assocBlockedName").textContent=p.nome||"Associazione";$("assocBlockedPlan").textContent=planLabel(p);$("assocBlockedExpiry").textContent=expiryLabel(p);$("assocBlockedMessage").textContent="Richiedi il rinnovo o contatta il gestore per riattivare le funzioni della Dashboard Associazioni.";}
 $("assocPassword").onclick=openPasswordModal;$("assocExit").onclick=()=>signOut(auth);$("assocRenew").onclick=()=>{const p=currentProfile;if(!p)return;location.href="mailto:info@territoriolive.it?subject="+encodeURIComponent("Richiesta rinnovo — "+(p.nome||"Associazione"))+"&body="+encodeURIComponent("Associazione: "+p.nome+"\nComune: "+p.comune+"\nPiano: "+planLabel(p)+"\nScadenza: "+expiryLabel(p));};
 let unsubProfile=null;
@@ -1107,7 +1123,7 @@ $("exportBtn").onclick=async()=>{
   if(!currentProfile||!permitted(currentProfile))return;
   const btn=$("exportBtn");btn.disabled=true;
   try{
-    const list=reports.filter(r=>dateMatches(r)&&(categoryFilter.value==="Tutte"||r.categoria===categoryFilter.value)&&(mapStatusFilter.value==="Tutti"||normalizeStatus(r)===mapStatusFilter.value));
+    const list=reports.filter(r=>areaMatches(r)&&dateMatches(r)&&(categoryFilter.value==="Tutte"||r.categoria===categoryFilter.value)&&(mapStatusFilter.value==="Tutti"||normalizeStatus(r)===mapStatusFilter.value));
     if(!list.length){alert("Nessuna segnalazione da esportare.");return;}
     const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
     const generated=new Date().toLocaleString("it-IT");
@@ -1118,7 +1134,7 @@ $("exportBtn").onclick=async()=>{
       pdf.setTextColor(23,32,42);pdf.setFont("helvetica","bold");pdf.setFontSize(18);
       const names=pdf.splitTextToSize(name,180);pdf.text(names,15,17);
       y=17+names.length*7;
-      pdf.setFont("helvetica","normal");pdf.setFontSize(11);pdf.text("Comune: "+city,15,y);y+=7;
+      pdf.setFont("helvetica","normal");pdf.setFontSize(11);pdf.text("Comune: "+city,15,y);y+=7; y=addWrappedText(pdf,"Area: "+areaLabel(),15,y,180,5); if(selectedAreas().length){pdf.setFontSize(8);pdf.text("Confini indicativi: OpenStreetMap contributors (ODbL)",15,y);y+=5;}
       pdf.setTextColor(25,135,84);pdf.setFont("helvetica","bold");pdf.setFontSize(13);pdf.text("Territorio Live | Report delle segnalazioni",15,y);y+=4;
       pdf.setDrawColor(25,135,84);pdf.setLineWidth(0.7);pdf.line(15,y,195,y);y+=7;
       pdf.setFont("helvetica","normal");pdf.setTextColor(70,80,90);pdf.setFontSize(10);pdf.text("Generato: "+generated,15,y);y+=6;
