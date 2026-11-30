@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Territorio Live - Richiesta attivazione</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:24px 16px;
+  font-family:Arial,sans-serif;
+  background:#08140b;
+  color:white;
+}
+.container{
+  max-width:620px;
+  margin:auto;
+  background:#142019;
+  border:1px solid #304536;
+  border-radius:18px;
+  padding:26px;
+}
+.logo{
+  display:block;
+  width:90px;
+  margin:0 auto 15px;
+}
+h1{text-align:center;font-size:28px}
+h1 span{color:#65c74e}
+h2{text-align:center;font-size:21px}
+.intro{
+  text-align:center;
+  color:#c7d5c9;
+  line-height:1.6;
+}
+.trial{
+  background:#203c25;
+  border:1px solid #438a42;
+  border-radius:12px;
+  padding:16px;
+  margin:22px 0;
+  text-align:center;
+  line-height:1.6;
+}
+label{
+  display:block;
+  margin:16px 0 7px;
+  font-size:14px;
+  font-weight:bold;
+}
+input,select{
+  width:100%;
+  padding:13px;
+  background:#26332a;
+  color:white;
+  border:1px solid #4b5b4e;
+  border-radius:8px;
+  font-size:16px;
+}
+button{
+  width:100%;
+  padding:16px;
+  border:0;
+  border-radius:10px;
+  background:#2e7d32;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:22px;
+}
+button:hover{background:#388e3c}
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+a{color:#8edb7b}
+.privacy{
+  font-size:13px;
+  line-height:1.6;
+  color:#c7d5c9;
+}
+.check{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  font-weight:normal;
+}
+.check input{
+  width:18px;
+  flex-shrink:0;
+}
+.links{
+  text-align:center;
+  line-height:2;
+  margin-top:22px;
+  font-size:14px;
+}
+footer{
+  text-align:center;
+  color:#9caa9e;
+  font-size:12px;
+  margin-top:25px;
+}
+#messaggio{
+  line-height:1.6;
+}
+.successo{
+  background:#203c25;
+  border:1px solid #438a42;
+  border-radius:12px;
+  padding:18px;
+  color:#a5e69a;
+}
+.errore{
+  color:#ff9b9b;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<img src="./icon-192.png" class="logo" alt="Territorio Live">
+
+<h1>TERRITORIO <span>LIVE</span></h1>
+
+<h2>Comuni, Enti e Associazioni</h2>
+
+<p class="intro">
+Richiedi l'accesso alla dashboard dedicata
+al monitoraggio delle segnalazioni del territorio.
+</p>
+
+<div class="trial">
+<strong>ACCESSO SPERIMENTALE GRATUITO</strong>
+<br>
+90 giorni di utilizzo senza impegno di acquisto.
+<br>
+Nessun rinnovo automatico.
+</div>
+
+<form id="richiesta">
+
+<label for="tipo">Tipologia *</label>
+
+<select id="tipo" required>
+  <option value="">Seleziona tipologia</option>
+  <option value="comune">Comune / Ente pubblico</option>
+  <option value="associazione">Associazione / Comitato cittadino</option>
+</select>
+
+<label for="nome">Denominazione *</label>
+
+<input id="nome" required maxlength="150"
+placeholder="Nome del Comune, Ente o Associazione">
+
+<label for="comune">Comune di riferimento *</label>
+
+<input id="comune" required maxlength="100"
+placeholder="Es. Milano">
+
+<label for="provincia">Provincia *</label>
+
+<input id="provincia" required maxlength="100"
+placeholder="Es. Milano">
+
+<label for="referente">Nome e cognome del referente *</label>
+
+<input id="referente" required maxlength="100">
+
+<label for="email">Email di riferimento *</label>
+
+<input id="email" type="email" required maxlength="150">
+
+<label for="telefono">Telefono</label>
+
+<input id="telefono" type="tel" maxlength="30">
+
+<label class="check">
+
+<input type="checkbox" required>
+
+<span class="privacy">
+Dichiaro di aver preso visione
+dell'<a href="./privacy-policy.html"
+target="_blank" rel="noopener noreferrer">
+informativa sulla privacy</a>.
+</span>
+
+</label>
+
+<button id="invia" type="submit" disabled>
+INVIA RICHIESTA DI ATTIVAZIONE
+</button>
+
+<p class="privacy">
+La richiesta sarà trasmessa direttamente al gestore
+di Territorio Live. Dopo la verifica riceverai
+via email le istruzioni per il primo accesso.
+</p>
+
+</form>
+
+<div id="messaggio" role="status" aria-live="polite"></div>
+
+<div class="links">
+
+Hai già un account?
+
+<br>
+
+<a href="./comune/login.html">
+Accedi come Comune o Ente
+</a>
+
+<br>
+
+<a href="./associazioni/index.html">
+Accedi come Associazione
+</a>
+
+<br><br>
+
+<a href="./index.html">
+← Torna alla Home
+</a>
+
+</div>
+
+</div>
+
+<footer>
+© 2026 Territorio Live - Tutti i diritti riservati
+</footer>
+
+<script type="module">
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAhAJOjQSXmzvo2QnuHb4EIDTK88DCHgm0",
+  authDomain: "territorio-live.firebaseapp.com",
+  projectId: "territorio-live",
+  storageBucket: "territorio-live.firebasestorage.app",
+  messagingSenderId: "1014933311241",
+  appId: "1:1014933311241:web:21cd7b52882677ede58dd8"
+};
+
+const form = document.getElementById("richiesta");
+const pulsante = document.getElementById("invia");
+const messaggio = document.getElementById("messaggio");
+
+let invioInCorso = false;
+
+try {
+
+  const app = initializeApp(
+    firebaseConfig,
+    "territorio-attivazione"
+  );
+
+  const db = getFirestore(app);
+
+  form.addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    if(invioInCorso) return;
+
+    const v = id =>
+      document.getElementById(id).value.trim();
+
+    const dati = {
+      tipo: v("tipo"),
+      nome: v("nome"),
+      comune: v("comune"),
+      provincia: v("provincia"),
+      referente: v("referente"),
+      email: v("email"),
+      telefono: v("telefono"),
+      stato: "in_attesa",
+      dataRichiesta: serverTimestamp()
+    };
+
+    if(
+      !dati.tipo ||
+      !dati.nome ||
+      !dati.comune ||
+      !dati.provincia ||
+      !dati.referente ||
+      !dati.email
+    ){
+      messaggio.className = "errore";
+      messaggio.textContent =
+        "Compila tutti i campi obbligatori.";
+      return;
+    }
+
+    invioInCorso = true;
+    pulsante.disabled = true;
+    pulsante.textContent = "INVIO IN CORSO...";
+
+    messaggio.className = "";
+    messaggio.textContent = "";
+
+    try {
+
+      await addDoc(
+        collection(db, "richiesteAttivazione"),
+        dati
+      );
+
+      form.reset();
+      form.style.display = "none";
+
+      messaggio.className = "successo";
+
+      messaggio.textContent =
+        "✓ Richiesta inviata correttamente! " +
+        "La tua richiesta è in attesa di verifica. " +
+        "Riceverai via email le istruzioni per " +
+        "attivare il periodo sperimentale gratuito " +
+        "di 90 giorni.";
+
+    } catch(error) {
+
+      console.error("Errore invio richiesta:", error.code);
+
+      messaggio.className = "errore";
+
+      messaggio.textContent =
+        "Non è stato possibile inviare la richiesta. " +
+        "Riprova oppure contattaci a info@territoriolive.it.";
+
+      pulsante.disabled = false;
+      pulsante.textContent =
+        "INVIA RICHIESTA DI ATTIVAZIONE";
+
+    } finally {
+
+      invioInCorso = false;
+
+    }
+
+  });
+
+  pulsante.disabled = false;
+
+} catch(error) {
+
+  messaggio.className = "errore";
+
+  messaggio.textContent =
+    "Servizio momentaneamente non disponibile. " +
+    "Contattaci a info@territoriolive.it.";
+
+}
+
+</script>
+
+</body>
+</html>
