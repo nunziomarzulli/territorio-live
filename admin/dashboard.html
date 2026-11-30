@@ -933,6 +933,7 @@ body.image-viewer-open{
         🏛️ Gestione Comuni
         <span id="municipalitiesCount" aria-label="Comuni registrati">0</span>
       </button>
+<button id="assocManageBtn" type="button" style="background:#1565c0;color:white;border:0;border-radius:9px;padding:10px;font-weight:bold;cursor:pointer">Associazioni <span id="assocCount">0</span></button>
 <button id="requestsBtn" type="button" style="background:#986214;color:white;border:0;border-radius:9px;padding:10px;font-weight:bold;cursor:pointer">📩 Richieste <span id="requestsCount">0</span></button>
 <div id="notificationWrapper">
 
@@ -1033,6 +1034,22 @@ body.image-viewer-open{
 
 
 
+<div id="assocManagePanel" aria-hidden="true" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.82);z-index:9002">
+<section class="municipalities-card" role="dialog" aria-modal="true"><div class="municipalities-header"><h2>Gestione Associazioni</h2><button id="assocClose" type="button" style="background:#333;color:white;border:0;border-radius:50%;width:42px;height:42px;font-size:26px;cursor:pointer">×</button></div><div class="municipalities-content">
+<p>Per un nuovo account, crea prima l'utente in Firebase Authentication e copia il suo UID. Non inserire password qui.</p>
+<form id="assocForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;padding:16px;background:#181818;border-radius:12px">
+<input id="assocRequestId" type="hidden">
+<div class="municipality-field"><label for="assocUid">UID Firebase</label><input id="assocUid" type="text" required></div>
+<div class="municipality-field"><label for="assocName">Denominazione</label><input id="assocName" type="text" required></div>
+<div class="municipality-field"><label for="assocCity">Comune</label><input id="assocCity" type="text" required></div>
+<div class="municipality-field"><label for="assocProvince">Provincia</label><input id="assocProvince" type="text" required></div>
+<div class="municipality-field"><label for="assocEmail">Email</label><input id="assocEmail" type="email" required></div>
+<div class="municipality-field"><label for="assocContact">Referente</label><input id="assocContact" type="text" ></div>
+<div class="municipality-field"><label for="assocPhone">Telefono</label><input id="assocPhone" type="tel" ></div>
+<div class="municipality-field"><label for="assocLat">Latitudine (facoltativa)</label><input id="assocLat" type="number" step="any" min="-90" max="90"></div>
+<div class="municipality-field"><label for="assocLng">Longitudine (facoltativa)</label><input id="assocLng" type="number" step="any" min="-180" max="180"></div>
+<div class="municipality-field"><label for="assocExpiry">Scadenza (inclusa)</label><input id="assocExpiry" type="date" ></div>
+<div class="municipality-field"><label>Piano</label><select id="assocPlan"><option value="trial">Trial gratuito — 90 giorni</option><option value="annuale">Annuale</option><option value="pilota">Pilota gratuito</option></select></div><div class="municipality-field"><label>Stato</label><select id="assocStatus"><option value="attivo">Attivo</option><option value="disattivato">Disattivato</option></select></div><div class="municipality-form-actions"><button type="button" id="assocReset" style="background:#555;color:white;padding:10px;border:0;border-radius:8px">Pulisci</button><button type="submit" style="background:#2e7d32;color:white;padding:10px;border:0;border-radius:8px">Salva associazione</button></div></form><p id="assocMsg" role="status"></p><h3>Associazioni registrate</h3><div id="assocList"></div></div></section></div>
 <div id="requestsPanel" aria-hidden="true" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.82);z-index:9001">
 <section class="municipalities-card" role="dialog" aria-modal="true" aria-labelledby="requestsTitle">
 <div class="municipalities-header"><h2 id="requestsTitle">Richieste di attivazione</h2><button id="closeRequestsBtn" type="button" style="background:#333;color:white;border:0;border-radius:50%;width:42px;height:42px;font-size:26px;cursor:pointer" aria-label="Chiudi">×</button></div>
@@ -3297,6 +3314,19 @@ logoutBtn.addEventListener("click",async () => {
   }
 });
 
+
+const ae=id=>document.getElementById("assoc"+id);
+let assocRows=[],assocUnsub=null;
+function assocClose(){ae("ManagePanel").style.display="none";ae("ManagePanel").setAttribute("aria-hidden","true");}
+function assocOpen(){if(auth.currentUser?.uid!==ADMIN_UID)return;ae("ManagePanel").style.display="flex";ae("ManagePanel").setAttribute("aria-hidden","false");}
+function assocReset(){ae("Form").reset();ae("Uid").readOnly=false;ae("RequestId").value="";ae("Msg").textContent="";}
+ae("ManageBtn").onclick=assocOpen;ae("Close").onclick=assocClose;ae("Reset").onclick=assocReset;
+function assocDate(d){if(!d)return "";return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+function assocEdit(r){assocReset();for(const [k,v] of Object.entries({Uid:r.id,Name:r.nome,City:r.comune,Province:r.provincia,Email:r.email,Contact:r.referente,Phone:r.telefono,Lat:r.lat,Lng:r.lng,Plan:r.abbonamento?.piano||r.piano||"pilota",Status:r.attivo===true?"attivo":"disattivato",Expiry:assocDate(timestampToDate(r.abbonamento?.dataScadenza||r.scadenza))}))ae(k).value=v??"";ae("Uid").readOnly=true;assocOpen();}
+function assocFromRequest(r){assocReset();for(const [k,v] of Object.entries({RequestId:r.id,Name:r.nome,City:r.comune,Province:r.provincia,Email:r.email,Contact:r.referente,Phone:r.telefono}))ae(k).value=v??"";closeRequests();assocOpen();}
+function startAssocListener(){if(assocUnsub)assocUnsub();assocUnsub=onSnapshot(collection(db,"utentiAssociazioni"),snap=>{assocRows=snap.docs.map(d=>({...d.data(),id:d.id}));ae("Count").textContent=assocRows.length;ae("List").replaceChildren();for(const r of assocRows){const card=document.createElement("article");card.className="municipality-item";const info=document.createElement("div");const d=timestampToDate(r.abbonamento?.dataScadenza||r.scadenza);info.textContent=(r.nome||r.id)+" — "+(r.comune||"")+" — "+(r.email||"")+" — "+(r.attivo!==true?"Disattivata":d&&d<=new Date()?"Scaduta":"Attiva")+" — "+(d?d.toLocaleDateString("it-IT"):"Senza scadenza");card.append(info);const actions=document.createElement("div");actions.className="municipality-actions";for(const [label,cls,fn] of [["Modifica","edit",()=>assocEdit(r)],["Rinnova trial","renew",async()=>{if(!confirm("Rinnovare per 90 giorni da oggi?"))return;const end=new Date();end.setDate(end.getDate()+90);await updateDoc(doc(db,"utentiAssociazioni",r.id),{attivo:true,stato:"attivo",piano:"trial",scadenza:end,"abbonamento.piano":"trial","abbonamento.stato":"attivo","abbonamento.dataScadenza":end});}],[r.attivo?"Disattiva":"Riattiva","disable",async()=>{const active=!r.attivo;await updateDoc(doc(db,"utentiAssociazioni",r.id),{attivo:active,stato:active?"attivo":"disattivato","abbonamento.stato":active?"attivo":"disattivato"});}],["Elimina profilo","delete",async()=>{if(confirm("Eliminare solo il profilo Firestore? L'account Authentication rimarrà esistente."))await deleteDoc(doc(db,"utentiAssociazioni",r.id));}]]){const b=document.createElement("button");b.textContent=label;b.className=cls+"-municipality-btn";b.onclick=async()=>{if(auth.currentUser?.uid!==ADMIN_UID)return;b.disabled=true;try{await fn();}catch(e){console.error(e);alert("Operazione non riuscita.");}finally{b.disabled=false;}};actions.append(b);}card.append(actions);ae("List").append(card);}if(!assocRows.length)ae("List").textContent="Nessuna associazione registrata.";},e=>{console.error(e);ae("List").textContent="Errore caricamento associazioni.";});}
+ae("Form").onsubmit=async e=>{e.preventDefault();if(auth.currentUser?.uid!==ADMIN_UID)return;const v=k=>ae(k).value.trim();const uid=v("Uid");const btn=e.target.querySelector('[type=submit]');btn.disabled=true;try{if(!uid||uid.includes("/")||uid===ADMIN_UID)throw Error("UID non valido.");const ref=doc(db,"utentiAssociazioni",uid);const old=await getDoc(ref);if(old.exists()&&!ae("Uid").readOnly)throw Error("UID già registrato: usa Modifica.");let end=v("Expiry")?new Date(v("Expiry")+"T23:59:59"):null;const plan=v("Plan");if(!end&&plan==="trial"){end=new Date();end.setDate(end.getDate()+90);}if(!end&&plan==="annuale")throw Error("Inserisci la scadenza annuale.");const status=v("Status");const data={uid,nome:v("Name"),comune:v("City"),provincia:v("Province"),email:v("Email"),referente:v("Contact"),telefono:v("Phone"),ruolo:"associazione",attivo:status==="attivo",stato:status,piano:plan,scadenza:end,abbonamento:{piano:plan,stato:status,dataScadenza:end},updatedAt:serverTimestamp()};if(v("Lat"))data.lat=Number(v("Lat"));if(v("Lng"))data.lng=Number(v("Lng"));if(!old.exists())data.createdAt=serverTimestamp();if(v("RequestId"))data.richiestaId=v("RequestId");await setDoc(ref,data,{merge:true});assocReset();ae("Msg").textContent="Profilo salvato. Verifica l'accesso con l'account Authentication associato.";}catch(err){ae("Msg").textContent=err.message;}finally{btn.disabled=false;}};
+
 const requestsPanel = document.getElementById("requestsPanel");
 const requestsList = document.getElementById("requestsList");
 const requestsCount = document.getElementById("requestsCount");
@@ -3321,6 +3351,7 @@ function startRequestsListener(){
  const actions=document.createElement("div");actions.className="municipality-actions";
  for(const [label,status,cls] of (r.stato==="in_attesa"?[["Approva","approvata","activate-municipality-btn"],["Rifiuta","rifiutata","delete-municipality-btn"]]:[["Riapri richiesta","in_attesa","edit-municipality-btn"]])){
  const btn=document.createElement("button");btn.type="button";btn.className=cls;btn.textContent=label;btn.addEventListener("click",async()=>{if(auth.currentUser?.uid!==ADMIN_UID||!confirm(label+"?"))return;btn.disabled=true;try{await updateDoc(doc(db,"richiesteAttivazione",r.id),{stato:status,dataGestione:serverTimestamp()});}catch(e){console.error(e);alert("Impossibile aggiornare la richiesta.");}finally{btn.disabled=false;}});actions.append(btn);}
+ if(r.stato==="approvata" && ["associazione","comitato cittadino","comitato"].includes(String(r.tipo).toLowerCase())){const b=document.createElement("button");b.textContent="Registra associazione";b.className="activate-municipality-btn";b.onclick=()=>assocFromRequest(r);actions.append(b);}
  card.append(actions);requestsList.append(card);
  }
  },error=>{console.error(error);requestsCount.textContent="!";requestsList.textContent="Errore nel caricamento delle richieste. Verifica le regole Firebase.";});
@@ -3330,6 +3361,7 @@ onAuthStateChanged(auth,user => {
     if(reportsUnsubscribe){ reportsUnsubscribe(); reportsUnsubscribe = null; }
     if(notificationsUnsubscribe){ notificationsUnsubscribe(); notificationsUnsubscribe = null; }
     if(requestsUnsubscribe){requestsUnsubscribe();requestsUnsubscribe=null;}
+    if(assocUnsub){assocUnsub();assocUnsub=null;}assocClose();assocReset();ae("List").replaceChildren();ae("Count").textContent="0";
     closeRequests();requestsList.replaceChildren();requestsCount.textContent="0";
     dashboard.style.display = "none";
     loading.style.display = "flex";
@@ -3355,6 +3387,7 @@ onAuthStateChanged(auth,user => {
   dashboard.style.display = "block";
 
   startRequestsListener();
+  startAssocListener();
   if(!adminMap) initMap();
 
   setTimeout(() => {
