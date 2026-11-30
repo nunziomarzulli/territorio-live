@@ -4,10 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Territorio Live - Richiesta attivazione</title>
+<title>Territorio Live - Comuni, Enti e Associazioni</title>
 
 <style>
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{
   margin:0;
   padding:24px 16px;
@@ -31,6 +32,7 @@ body{
 h1{text-align:center;font-size:28px}
 h1 span{color:#65c74e}
 h2{text-align:center;font-size:21px}
+h3{text-align:center}
 .intro{
   text-align:center;
   color:#c7d5c9;
@@ -60,7 +62,8 @@ input,select{
   border-radius:8px;
   font-size:16px;
 }
-button{
+button,.btn{
+  display:block;
   width:100%;
   padding:16px;
   border:0;
@@ -70,12 +73,23 @@ button{
   font-size:16px;
   font-weight:bold;
   cursor:pointer;
-  margin-top:22px;
+  margin-top:14px;
+  text-align:center;
+  text-decoration:none;
 }
-button:hover{background:#388e3c}
+button:hover,.btn:hover{
+  background:#388e3c;
+}
 button:disabled{
   opacity:.5;
   cursor:not-allowed;
+}
+.btn-accesso{
+  background:#26332a;
+  border:1px solid #65c74e;
+}
+.btn-accesso:hover{
+  background:#354b38;
 }
 a{color:#8edb7b}
 .privacy{
@@ -96,7 +110,7 @@ a{color:#8edb7b}
 .links{
   text-align:center;
   line-height:2;
-  margin-top:22px;
+  margin-top:25px;
   font-size:14px;
 }
 footer{
@@ -107,16 +121,32 @@ footer{
 }
 #messaggio{
   line-height:1.6;
+  margin-top:20px;
 }
 .successo{
   background:#203c25;
   border:1px solid #438a42;
   border-radius:12px;
   padding:18px;
-  color:#a5e69a;
+  color:#d5f4cf;
 }
 .errore{
   color:#ff9b9b;
+}
+.separatore{
+  border:0;
+  border-top:1px solid #405345;
+  margin:28px 0;
+}
+.istruzioni{
+  padding-left:22px;
+  line-height:1.8;
+}
+.assistenza{
+  text-align:center;
+  font-size:13px;
+  color:#c7d5c9;
+  margin-top:25px;
 }
 </style>
 </head>
@@ -132,9 +162,23 @@ footer{
 <h2>Comuni, Enti e Associazioni</h2>
 
 <p class="intro">
-Richiedi l'accesso alla dashboard dedicata
-al monitoraggio delle segnalazioni del territorio.
+La piattaforma dedicata al monitoraggio
+delle segnalazioni del territorio.
 </p>
+
+<div id="menuPrincipale">
+
+<h3>Hai già un account?</h3>
+
+<a class="btn btn-accesso" href="./comune/login.html">
+🏛 ACCEDI — COMUNI ED ENTI
+</a>
+
+<a class="btn btn-accesso" href="./associazioni/index.html">
+🤝 ACCEDI — ASSOCIAZIONI
+</a>
+
+<hr class="separatore">
 
 <div class="trial">
 <strong>ACCESSO SPERIMENTALE GRATUITO</strong>
@@ -143,6 +187,21 @@ al monitoraggio delle segnalazioni del territorio.
 <br>
 Nessun rinnovo automatico.
 </div>
+
+<button id="apriRichiesta" type="button">
+RICHIEDI ATTIVAZIONE GRATUITA
+</button>
+
+</div>
+
+<section id="areaRichiesta" hidden>
+
+<h3>Richiesta di attivazione</h3>
+
+<p class="intro">
+Compila il modulo per richiedere
+il periodo sperimentale gratuito di 90 giorni.
+</p>
 
 <form id="richiesta">
 
@@ -200,34 +259,109 @@ INVIA RICHIESTA DI ATTIVAZIONE
 
 <p class="privacy">
 La richiesta sarà trasmessa direttamente al gestore
-di Territorio Live. Dopo la verifica riceverai
-via email le istruzioni per il primo accesso.
+di Territorio Live. Dopo l'approvazione e l'attivazione
+dell'account riceverai un'email per impostare
+la tua password personale.
 </p>
+
+<button id="tornaMenu" class="btn-accesso" type="button">
+← TORNA AL MENU
+</button>
 
 </form>
 
+</section>
+
 <div id="messaggio" role="status" aria-live="polite"></div>
+
+<section id="conferma" hidden>
+
+<div class="successo">
+
+<h3>✓ Richiesta inviata correttamente!</h3>
+
+<p>
+La tua richiesta è stata ricevuta ed è in attesa
+di verifica da parte del gestore di Territorio Live.
+</p>
+
+<p>
+<strong>Non è ancora possibile accedere
+con il nuovo account.</strong>
+</p>
+
+</div>
+
+<h3>Come effettuare il primo accesso</h3>
+
+<ol class="istruzioni">
+
+<li>
+Attendi l'approvazione e l'attivazione
+del tuo account.
+</li>
+
+<li>
+Controlla la tua casella di posta elettronica,
+compresa la cartella Spam.
+</li>
+
+<li>
+Riceverai un'email da Firebase per impostare
+o reimpostare la password di Territorio Live.
+</li>
+
+<li>
+Apri il link ricevuto e scegli
+la tua password personale.
+</li>
+
+<li>
+Dopo aver impostato la password,
+accedi alla tua dashboard utilizzando
+il pulsante qui sotto.
+</li>
+
+</ol>
+
+<p class="intro">
+Email indicata nella richiesta:
+<br>
+<strong id="emailConferma"></strong>
+</p>
+
+<a id="accessoConferma" class="btn" href="./">
+ACCEDI ALLA DASHBOARD
+</a>
+
+<p class="privacy" style="text-align:center">
+Utilizza questo pulsante soltanto dopo
+aver ricevuto l'email di attivazione
+e impostato la password.
+</p>
+
+<button id="menuConferma" class="btn-accesso" type="button">
+← TORNA AL MENU PRINCIPALE
+</button>
+
+</section>
+
+<div class="assistenza">
+
+Hai bisogno di assistenza?
+
+<br>
+
+<a href="mailto:info@territoriolive.it">
+info@territoriolive.it
+</a>
+
+</div>
 
 <div class="links">
 
-Hai già un account?
-
-<br>
-
-<a href="./comune/login.html">
-Accedi come Comune o Ente
-</a>
-
-<br>
-
-<a href="./associazioni/index.html">
-Accedi come Associazione
-</a>
-
-<br><br>
-
 <a href="./index.html">
-← Torna alla Home
+← Torna alla Home di Territorio Live
 </a>
 
 </div>
@@ -237,6 +371,45 @@ Accedi come Associazione
 <footer>
 © 2026 Territorio Live - Tutti i diritti riservati
 </footer>
+
+<script>
+
+const menu = document.getElementById("menuPrincipale");
+const area = document.getElementById("areaRichiesta");
+const conferma = document.getElementById("conferma");
+const msg = document.getElementById("messaggio");
+
+function tornaAlMenu(){
+
+  menu.hidden = false;
+  area.hidden = true;
+  conferma.hidden = true;
+
+  msg.textContent = "";
+  msg.className = "";
+
+  window.scrollTo(0,0);
+
+}
+
+document.getElementById("apriRichiesta")
+.addEventListener("click",function(){
+
+  menu.hidden = true;
+  area.hidden = false;
+  conferma.hidden = true;
+
+  window.scrollTo(0,0);
+
+});
+
+document.getElementById("tornaMenu")
+.addEventListener("click",tornaAlMenu);
+
+document.getElementById("menuConferma")
+.addEventListener("click",tornaAlMenu);
+
+</script>
 
 <script type="module">
 
@@ -263,6 +436,7 @@ const firebaseConfig = {
 const form = document.getElementById("richiesta");
 const pulsante = document.getElementById("invia");
 const messaggio = document.getElementById("messaggio");
+const tornaMenu = document.getElementById("tornaMenu");
 
 let invioInCorso = false;
 
@@ -297,7 +471,7 @@ try {
     };
 
     if(
-      !dati.tipo ||
+      !["comune","associazione"].includes(dati.tipo) ||
       !dati.nome ||
       !dati.comune ||
       !dati.provincia ||
@@ -312,6 +486,7 @@ try {
 
     invioInCorso = true;
     pulsante.disabled = true;
+    tornaMenu.disabled = true;
     pulsante.textContent = "INVIO IN CORSO...";
 
     messaggio.className = "";
@@ -324,17 +499,38 @@ try {
         dati
       );
 
+      document.getElementById("emailConferma")
+        .textContent = dati.email;
+
+      const accesso =
+        document.getElementById("accessoConferma");
+
+      if(dati.tipo === "associazione"){
+
+        accesso.href = "./associazioni/index.html";
+        accesso.textContent =
+          "ACCEDI — AREA ASSOCIAZIONI";
+
+      }else{
+
+        accesso.href = "./comune/login.html";
+        accesso.textContent =
+          "ACCEDI — AREA COMUNI ED ENTI";
+
+      }
+
       form.reset();
-      form.style.display = "none";
 
-      messaggio.className = "successo";
+      document.getElementById("areaRichiesta")
+        .hidden = true;
 
-      messaggio.textContent =
-        "✓ Richiesta inviata correttamente! " +
-        "La tua richiesta è in attesa di verifica. " +
-        "Riceverai via email le istruzioni per " +
-        "attivare il periodo sperimentale gratuito " +
-        "di 90 giorni.";
+      document.getElementById("menuPrincipale")
+        .hidden = true;
+
+      document.getElementById("conferma")
+        .hidden = false;
+
+      window.scrollTo(0,0);
 
     } catch(error) {
 
@@ -346,13 +542,13 @@ try {
         "Non è stato possibile inviare la richiesta. " +
         "Riprova oppure contattaci a info@territoriolive.it.";
 
-      pulsante.disabled = false;
-      pulsante.textContent =
-        "INVIA RICHIESTA DI ATTIVAZIONE";
-
     } finally {
 
       invioInCorso = false;
+      pulsante.disabled = false;
+      tornaMenu.disabled = false;
+      pulsante.textContent =
+        "INVIA RICHIESTA DI ATTIVAZIONE";
 
     }
 
