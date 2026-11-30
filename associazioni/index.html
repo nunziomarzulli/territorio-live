@@ -614,14 +614,33 @@ const categoryFilter=$("categoryFilter"),mapStatusFilter=$("mapStatusFilter"),li
 let map=null,markerClusterGroup=null,markers=[],reports=[],currentProfile=null,selectedReport=null,activeTab="aperta",unsubscribeReports=null;
 let areas=[],areaLayer=null,areaVersion=0;
 const df=$("districtFilter"),qf=$("quarterFilter"),areaNote=$("territoryNote"),loadAreas=$("loadAreas");
-function areaOptions(){for(const [el,kind,label] of [[df,"district","Tutti i Municipi"],[qf,"quarter","Tutti i quartieri"]]){el.replaceChildren(new Option(label,""));for(const a of areas.filter(a=>a.kind===kind).sort((a,b)=>a.name.localeCompare(b.name,"it",{numeric:true})))el.add(new Option(a.name,a.id));}}
+// A quarter is associated with a district by positive polygon overlap.
+// Shared edges alone do not qualify; quarters crossing boundaries can appear in both.
+const quarterMembership=new Map();
+function quarterBelongs(q,d){
+ const key=JSON.stringify([q.id,d.id]);
+ if(quarterMembership.has(key))return quarterMembership.get(key);
+ let matches=false;
+ try{const overlap=turf.intersect(q.feature,d.feature);matches=!!overlap&&turf.area(overlap)>1;}
+ catch(e){console.warn("Confini non confrontabili",q.name,d.name,e);}
+ quarterMembership.set(key,matches);return matches;
+}
+function quarterOptions(){
+ const district=areas.find(a=>a.id===df.value&&a.kind==="district");
+ const quarters=areas.filter(a=>a.kind==="quarter"&&(!district||quarterBelongs(a,district))).sort((a,b)=>a.name.localeCompare(b.name,"it",{numeric:true}));
+ qf.replaceChildren(new Option(district?"Tutti i quartieri del Municipio":"Tutti i quartieri",""));
+ for(const a of quarters)qf.add(new Option(a.name,a.id));
+ qf.disabled=quarters.length===0;
+ if(!quarters.length&&district)qf.options[0].text="Nessun quartiere con confini disponibili";
+}
+function areaOptions(){quarterMembership.clear();df.replaceChildren(new Option("Tutti i Municipi",""));for(const a of areas.filter(a=>a.kind==="district").sort((a,b)=>a.name.localeCompare(b.name,"it",{numeric:true})))df.add(new Option(a.name,a.id));quarterOptions();}
 function resetAreas(){areaVersion++;areas=[];areaOptions();loadAreas.disabled=false;areaNote.textContent="Intero Comune. Carica le suddivisioni disponibili.";if(areaLayer){areaLayer.remove();areaLayer=null;}}
 function contains(a,r){if(r.lat==null||r.lng==null||r.lat===""||r.lng==="")return false;const pt=[Number(r.lng),Number(r.lat)];if(!pt.every(Number.isFinite))return false;return turf.booleanPointInPolygon(pt,a.feature);}
 function selectedAreas(){return [df.value,qf.value].filter(Boolean).map(id=>areas.find(a=>a.id===id)).filter(Boolean);}
 function areaMatches(r){return selectedAreas().every(a=>contains(a,r));}
 function areaLabel(){return selectedAreas().map(a=>a.name).join(" / ")||"Intero Comune";}
 function areaChanged(){if(areaLayer){areaLayer.remove();areaLayer=null;}const chosen=selectedAreas();if(chosen.length&&map){areaLayer=L.geoJSON(chosen.map(a=>a.feature),{interactive:false,style:{color:"#1565c0",weight:2,fillOpacity:.08}}).addTo(map);}selectedReport=null;details.style.display="none";renderAll();if(areaLayer&&areaLayer.getBounds().isValid())map.fitBounds(areaLayer.getBounds(),{padding:[25,25],maxZoom:16});}
-df.onchange=()=>{qf.value="";areaChanged();};qf.onchange=areaChanged;
+df.onchange=()=>{quarterOptions();areaChanged();};qf.onchange=areaChanged;
 loadAreas.onclick=async()=>{if(!currentProfile||!permitted(currentProfile))return;const p=currentProfile,v=++areaVersion;loadAreas.disabled=true;areaNote.textContent="Ricerca confini in corso…";try{
  const city=String(p.comune).trim();const key="tl-osm-v1:"+city+":"+String(p.provincia||"");let data=null;try{const c=JSON.parse(localStorage.getItem(key)||"null");if(c&&Date.now()-c.time<30*86400000)data=c.data;}catch(e){}
  if(!data){const literal=JSON.stringify(city);const queryText=`[out:json][timeout:35];area["ISO3166-1"="IT"][admin_level=2]->.it;rel(area.it)[boundary=administrative][admin_level=8][name=${literal}]->.city;.city out tags center;.city map_to_area->.c;(rel(area.c)[boundary=administrative][admin_level~"^(9|10|11)$"];rel(area.c)[place~"^(suburb|quarter|neighbourhood)$"];way(area.c)[place~"^(suburb|quarter|neighbourhood)$"];);out geom;`;
