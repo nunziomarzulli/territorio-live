@@ -542,6 +542,19 @@ body.image-viewer-open{
   width:100%;
   margin-top:10px;
 }
+
+/* Accesso istituzionale: solo browser desktop */
+#institutionalLink{display:none}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  html.desktop-browser #institutionalLink{
+    display:block;margin-top:14px;padding:12px 18px;
+    border:1px solid #63c74d;border-radius:12px;
+    color:white;background:rgba(46,125,50,.22);
+    text-decoration:none;font-size:14px;font-weight:bold;
+    max-width:360px;width:85%;box-sizing:border-box;
+  }
+  html.desktop-browser #institutionalLink:hover{background:#2e7d32}
+}
 </style>
 </head>
 
@@ -564,6 +577,7 @@ body.image-viewer-open{
 
   <button id="cameraBtn">SCATTA</button>
   <button id="openMapBtn">📍 APRI LA MAPPA</button>
+  <a id="institutionalLink" href="/attivazione.html">COMUNI, ENTI E ASSOCIAZIONI</a>
     <div id="homeFooter">
   <div><strong>Territorio Live 1.0</strong></div>
 <div>© 2026 Territorio Live - Tutti i diritti riservati</div>
@@ -3076,5 +3090,22 @@ function escapeHtml(text){
 }
 </script>
 
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  var mobile = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) ||
+    (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ||
+    (navigator.userAgentData && navigator.userAgentData.mobile);
+  var app = navigator.standalone === true ||
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ||
+    !!window.cordova;
+  var website = location.protocol === 'https:' &&
+    /^(www\.)?territoriolive\.it$/i.test(location.hostname);
+  if (website && !mobile && !app) document.documentElement.classList.add('desktop-browser');
+})();
+</script>
 </body>
 </html>
