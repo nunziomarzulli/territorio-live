@@ -933,6 +933,7 @@ body.image-viewer-open{
         🏛️ Gestione Comuni
         <span id="municipalitiesCount" aria-label="Comuni registrati">0</span>
       </button>
+<button id="requestsBtn" type="button" style="background:#986214;color:white;border:0;border-radius:9px;padding:10px;font-weight:bold;cursor:pointer">📩 Richieste <span id="requestsCount">0</span></button>
 <div id="notificationWrapper">
 
     <button id="notificationBtn" type="button">
@@ -1032,6 +1033,11 @@ body.image-viewer-open{
 
 
 
+<div id="requestsPanel" aria-hidden="true" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.82);z-index:9001">
+<section class="municipalities-card" role="dialog" aria-modal="true" aria-labelledby="requestsTitle">
+<div class="municipalities-header"><h2 id="requestsTitle">Richieste di attivazione</h2><button id="closeRequestsBtn" type="button" style="background:#333;color:white;border:0;border-radius:50%;width:42px;height:42px;font-size:26px;cursor:pointer" aria-label="Chiudi">×</button></div>
+<div class="municipalities-content"><p>Approvare una richiesta non crea automaticamente un account.</p><div id="requestsList" aria-live="polite">Caricamento...</div></div>
+</section></div>
 <div id="municipalitiesPanel" aria-hidden="true">
   <section class="municipalities-card" role="dialog" aria-modal="true" aria-labelledby="municipalitiesTitle">
     <div class="municipalities-header">
@@ -3291,10 +3297,40 @@ logoutBtn.addEventListener("click",async () => {
   }
 });
 
+const requestsPanel = document.getElementById("requestsPanel");
+const requestsList = document.getElementById("requestsList");
+const requestsCount = document.getElementById("requestsCount");
+let requestsUnsubscribe = null;
+function closeRequests(){requestsPanel.style.display="none";requestsPanel.setAttribute("aria-hidden","true");}
+document.getElementById("requestsBtn").addEventListener("click",()=>{if(auth.currentUser?.uid!==ADMIN_UID)return;requestsPanel.style.display="flex";requestsPanel.setAttribute("aria-hidden","false");});
+document.getElementById("closeRequestsBtn").addEventListener("click",closeRequests);
+requestsPanel.addEventListener("click",e=>{if(e.target===requestsPanel)closeRequests();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRequests();});
+function startRequestsListener(){
+ if(requestsUnsubscribe)requestsUnsubscribe();
+ requestsUnsubscribe=onSnapshot(collection(db,"richiesteAttivazione"),snap=>{
+ const rows=snap.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(timestampToDate(b.dataRichiesta)?.getTime()||0)-(timestampToDate(a.dataRichiesta)?.getTime()||0));
+ requestsCount.textContent=String(rows.filter(r=>r.stato==="in_attesa").length);
+ requestsList.replaceChildren();
+ if(!rows.length)requestsList.textContent="Nessuna richiesta.";
+ for(const r of rows){
+ const card=document.createElement("article");card.style.cssText="background:#242424;border:1px solid #444;border-radius:10px;padding:15px;margin-bottom:12px;overflow-wrap:anywhere";
+ const title=document.createElement("h3");title.textContent=String(r.nome||"Richiesta");card.append(title);
+ for(const [label,value] of [["Tipologia",r.tipo],["Comune",r.comune],["Provincia",r.provincia],["Referente",r.referente],["Ruolo",r.ruolo],["Email",r.email],["Telefono",r.telefono],["Note",r.note],["Ricevuta",formatDate(r.dataRichiesta)],["Stato",r.stato]]){
+ const line=document.createElement("div");line.style.marginBottom="5px";line.textContent=label+": "+String(value||"—");card.append(line);}
+ const actions=document.createElement("div");actions.className="municipality-actions";
+ for(const [label,status,cls] of (r.stato==="in_attesa"?[["Approva","approvata","activate-municipality-btn"],["Rifiuta","rifiutata","delete-municipality-btn"]]:[["Riapri richiesta","in_attesa","edit-municipality-btn"]])){
+ const btn=document.createElement("button");btn.type="button";btn.className=cls;btn.textContent=label;btn.addEventListener("click",async()=>{if(auth.currentUser?.uid!==ADMIN_UID||!confirm(label+"?"))return;btn.disabled=true;try{await updateDoc(doc(db,"richiesteAttivazione",r.id),{stato:status,dataGestione:serverTimestamp()});}catch(e){console.error(e);alert("Impossibile aggiornare la richiesta.");}finally{btn.disabled=false;}});actions.append(btn);}
+ card.append(actions);requestsList.append(card);
+ }
+ },error=>{console.error(error);requestsCount.textContent="!";requestsList.textContent="Errore nel caricamento delle richieste. Verifica le regole Firebase.";});
+}
 onAuthStateChanged(auth,user => {
   if(!user || user.uid !== ADMIN_UID){
     if(reportsUnsubscribe){ reportsUnsubscribe(); reportsUnsubscribe = null; }
     if(notificationsUnsubscribe){ notificationsUnsubscribe(); notificationsUnsubscribe = null; }
+    if(requestsUnsubscribe){requestsUnsubscribe();requestsUnsubscribe=null;}
+    closeRequests();requestsList.replaceChildren();requestsCount.textContent="0";
     dashboard.style.display = "none";
     loading.style.display = "flex";
     loading.replaceChildren();
@@ -3318,6 +3354,7 @@ onAuthStateChanged(auth,user => {
   loading.style.display = "none";
   dashboard.style.display = "block";
 
+  startRequestsListener();
   if(!adminMap) initMap();
 
   setTimeout(() => {
