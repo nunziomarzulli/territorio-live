@@ -644,7 +644,24 @@ df.onchange=()=>{quarterOptions();areaChanged();};qf.onchange=areaChanged;
 loadAreas.onclick=async()=>{if(!currentProfile||!permitted(currentProfile))return;const p=currentProfile,v=++areaVersion;loadAreas.disabled=true;areaNote.textContent="Ricerca confini in corso…";try{
  const city=String(p.comune).trim();const key="tl-osm-v1:"+city+":"+String(p.provincia||"");let data=null;try{const c=JSON.parse(localStorage.getItem(key)||"null");if(c&&Date.now()-c.time<30*86400000)data=c.data;}catch(e){}
  if(!data){const literal=JSON.stringify(city);const queryText=`[out:json][timeout:35];area["ISO3166-1"="IT"][admin_level=2]->.it;rel(area.it)[boundary=administrative][admin_level=8][name=${literal}]->.city;.city out tags center;.city map_to_area->.c;(rel(area.c)[boundary=administrative][admin_level~"^(9|10|11)$"];rel(area.c)[place~"^(suburb|quarter|neighbourhood)$"];way(area.c)[place~"^(suburb|quarter|neighbourhood)$"];);out geom;`;
- const response=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:new URLSearchParams({data:queryText}),signal:AbortSignal.timeout(45000)});if(!response.ok)throw Error("Servizio non disponibile");const raw=await response.json();if(raw.remark)throw Error("Risposta incompleta");const cities=raw.elements.filter(e=>e.tags?.admin_level==="8");if(cities.length!==1)throw Error("Comune non identificato univocamente");const gj=osmtogeojson({...raw,elements:raw.elements.filter(e=>e.tags?.admin_level!=="8")});data=gj.features.filter(f=>["Polygon","MultiPolygon"].includes(f.geometry?.type)&&f.properties?.name).map(f=>({id:String(f.id),name:f.properties.name,kind:/^(9|10)$/.test(f.properties.admin_level||"")?"district":"quarter",feature:f}));try{localStorage.setItem(key,JSON.stringify({time:Date.now(),data}));}catch(e){} }
+ const endpoints=["https://overpass-api.de/api/interpreter","https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+ let raw=null,lastError=null;
+ for(let attempt=0;attempt<endpoints.length;attempt++){
+  if(v!==areaVersion||currentProfile!==p)return;
+  if(attempt>0){areaNote.textContent=`Ricerca confini in corso… tentativo ${attempt+1}/${endpoints.length}`;await new Promise(resolve=>setTimeout(resolve,2000));}
+  if(v!==areaVersion||currentProfile!==p)return;
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),45000);
+  try{
+   const response=await fetch(endpoints[attempt],{method:"POST",body:new URLSearchParams({data:queryText}),signal:controller.signal});
+   if(!response.ok)throw Error(`Servizio non disponibile (HTTP ${response.status})`);
+   const result=await response.json();
+   if(result.remark||!Array.isArray(result.elements))throw Error("Risposta incompleta");
+   raw=result;break;
+  }catch(e){lastError=e;console.warn("Overpass: tentativo fallito",attempt+1,e);}
+  finally{clearTimeout(timer);}
+ }
+ if(v!==areaVersion||currentProfile!==p)return;
+ if(!raw)throw Error(lastError?.name==="AbortError"?"Tempo di attesa esaurito":lastError?.message||"Servizio non disponibile");const cities=raw.elements.filter(e=>e.tags?.admin_level==="8");if(cities.length!==1)throw Error("Comune non identificato univocamente");const gj=osmtogeojson({...raw,elements:raw.elements.filter(e=>e.tags?.admin_level!=="8")});data=gj.features.filter(f=>["Polygon","MultiPolygon"].includes(f.geometry?.type)&&f.properties?.name).map(f=>({id:String(f.id),name:f.properties.name,kind:/^(9|10)$/.test(f.properties.admin_level||"")?"district":"quarter",feature:f}));try{localStorage.setItem(key,JSON.stringify({time:Date.now(),data}));}catch(e){} }
  if(v!==areaVersion||currentProfile!==p)return;areas=data;areaOptions();areaNote.textContent=areas.length?"Confini OSM indicativi: "+areas.filter(a=>a.kind==="district").length+" Municipi/circoscrizioni, "+areas.filter(a=>a.kind==="quarter").length+" quartieri.":"Nessun confine disponibile. Resta attivo l’intero Comune.";areaChanged();
  }catch(e){if(v===areaVersion)areaNote.textContent="Confini non disponibili: "+e.message+". Resta disponibile l’intero Comune.";}finally{if(v===areaVersion)loadAreas.disabled=false;}};
 function escapeHtml(value){
