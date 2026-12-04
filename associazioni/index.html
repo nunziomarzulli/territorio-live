@@ -642,7 +642,13 @@ function areaLabel(){return selectedAreas().map(a=>a.name).join(" / ")||"Intero 
 function areaChanged(){if(areaLayer){areaLayer.remove();areaLayer=null;}const chosen=selectedAreas();if(chosen.length&&map){areaLayer=L.geoJSON(chosen.map(a=>a.feature),{interactive:false,style:{color:"#1565c0",weight:2,fillOpacity:.08}}).addTo(map);}selectedReport=null;details.style.display="none";renderAll();if(areaLayer&&areaLayer.getBounds().isValid())map.fitBounds(areaLayer.getBounds(),{padding:[25,25],maxZoom:16});}
 df.onchange=()=>{quarterOptions();areaChanged();};qf.onchange=areaChanged;
 loadAreas.onclick=async()=>{if(!currentProfile||!permitted(currentProfile))return;const p=currentProfile,v=++areaVersion;loadAreas.disabled=true;areaNote.textContent="Ricerca confini in corso…";try{
- const city=String(p.comune).trim();const key="tl-osm-v1:"+city+":"+String(p.provincia||"");let data=null;try{const c=JSON.parse(localStorage.getItem(key)||"null");if(c&&Date.now()-c.time<30*86400000)data=c.data;}catch(e){}
+ const city=String(p.comune).trim();const key="tl-osm-v1:"+city+":"+String(p.provincia||"");let data=null;
+ const areaSlug=value=>String(value||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ const validAreas=value=>Array.isArray(value)&&value.length>0&&value.every(a=>a&&typeof a.id==="string"&&typeof a.name==="string"&&["district","quarter"].includes(a.kind)&&a.feature?.type==="Feature"&&["Polygon","MultiPolygon"].includes(a.feature?.geometry?.type)&&Array.isArray(a.feature.geometry.coordinates));
+ const archiveName=areaSlug(city)+(p.provincia?"-"+areaSlug(p.provincia):"");
+ try{const response=await fetch("./confini/"+encodeURIComponent(archiveName)+".json",{signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(response.ok){const archive=await response.json();if(archive.city===city&&String(archive.provincia||"")===String(p.provincia||"")&&validAreas(archive.data))data=archive.data;}}catch(e){console.warn("Archivio confini non disponibile",e);}
+ if(v!==areaVersion||currentProfile!==p)return;
+ if(!data)try{const c=JSON.parse(localStorage.getItem(key)||"null");if(c&&Date.now()-c.time<30*86400000&&validAreas(c.data))data=c.data;}catch(e){}
  if(!data){const literal=JSON.stringify(city);const queryText=`[out:json][timeout:35];area["ISO3166-1"="IT"][admin_level=2]->.it;rel(area.it)[boundary=administrative][admin_level=8][name=${literal}]->.city;.city out tags center;.city map_to_area->.c;(rel(area.c)[boundary=administrative][admin_level~"^(9|10|11)$"];rel(area.c)[place~"^(suburb|quarter|neighbourhood)$"];way(area.c)[place~"^(suburb|quarter|neighbourhood)$"];);out geom;`;
  const endpoints=["https://overpass-api.de/api/interpreter","https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
  let raw=null,lastError=null;
